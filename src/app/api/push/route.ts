@@ -1,22 +1,23 @@
 ﻿import { NextResponse } from "next/server";
-import admin from "firebase-admin";
+import { initializeApp, getApps, cert } from "firebase-admin/app";
+import { getMessaging } from "firebase-admin/messaging";
 
-function getMessaging() {
-  if (!admin.apps.length) {
+function messagingRT() {
+  if (!getApps().length) {
     const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
     if (!raw) throw new Error("Falta FIREBASE_SERVICE_ACCOUNT_JSON");
     const cred = JSON.parse(raw.replace(/^'|'$/g, ""));
-    admin.initializeApp({ credential: admin.credential.cert(cred) });
+    initializeApp({ credential: cert(cred) });
   }
-  return admin.messaging();
+  return getMessaging();
 }
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const messaging = getMessaging();
+    const m = messagingRT();
     if (body.accion === "registrar" && body.token) {
-      await messaging.subscribeToTopic(String(body.token), "rutf_comunidad");
+      await m.subscribeToTopic(String(body.token), "rutf_comunidad");
       return NextResponse.json({ ok: true });
     }
     if (body.accion === "difundir") {
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "No autorizado" }, { status: 403 });
       }
       const img = body.image && String(body.image).startsWith("http") ? String(body.image) : undefined;
-      await messaging.send({
+      await m.send({
         topic: "rutf_comunidad",
         notification: { title: String(body.title || "RUTF Talentico"), body: String(body.body || ""), ...(img ? { imageUrl: img } : {}) },
         android: { priority: "high", notification: { icon: "ic_launcher", color: "#FF6B00", ...(img ? { imageUrl: img } : {}) } },

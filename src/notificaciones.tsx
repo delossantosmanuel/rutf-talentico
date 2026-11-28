@@ -100,8 +100,8 @@ export function CampanaNotificaciones({
       }
 
       videos.slice(0, 20).forEach((v) => {
-        const mR2 = (v.etiquetas || "").match(/\|NOTIF2:([^\s|]+)/);
-        const mR1 = (v.etiquetas || "").match(/\|NOTIF1:([^\s|]+)/);
+        const mR2 = ((v as any).etiquetas || "").match(/\|NOTIF2:([^\s|]+)/);
+        const mR1 = ((v as any).etiquetas || "").match(/\|NOTIF1:([^\s|]+)/);
         if (mR2) {
           const idR2 = `rec2_${v.id}`;
           listaGenerada.push({ id: idR2, tipo: "nuevo_video", titulo: `🔥 Recomendado por RUTF: @${v.creador}`, mensaje: v.titulo, videoId: v.id, leida: Boolean(leidasGuardadas[idR2]), fecha: "Destacado" });
@@ -274,4 +274,5 @@ export function CampanaNotificaciones({
     </div>
   );
 }
+
 

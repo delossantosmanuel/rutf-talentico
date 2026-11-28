@@ -31,8 +31,8 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
         const { data: notifs } = await supabase.from("notificaciones").select("mensaje").eq("tipo", "recomendado").limit(1000);
         const conteo: Record<string, number> = {};
         for (const v of lista) {
-          const r2 = (notifs || []).some((n: any) => (n.mensaje || "").includes(`[RT-${v.id}-R2]`));
-          const r1 = (notifs || []).some((n: any) => (n.mensaje || "").includes(`[RT-${v.id}-R1]`));
+          const r2 = (v.etiquetas || "").includes("|NOTIF2:");
+          const r1 = (v.etiquetas || "").includes("|NOTIF1:");
           conteo[v.id] = r2 ? 2 : r1 ? 1 : 0;
         }
         setRondasPorVideo(conteo);
@@ -120,5 +120,6 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
     </div>
   );
 }
+
 
 

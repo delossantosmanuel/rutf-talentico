@@ -335,7 +335,7 @@ export default function PanelMonetizacion({
           </div>
           <button
             type="button"
-            onClick={() => setMostrarPanelAdmin(true)}
+            onClick={() => setMostrarPanelEditorial(true)} className="px-3.5 py-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#FF6B00] text-white text-xs font-black shrink-0 transition">Impulsar Videos →</button><button type="button" onClick={() => setMostrarPanelAdmin(true)}
             className="px-3.5 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shrink-0 transition"
           >
             Revisar Solicitudes →
@@ -461,6 +461,7 @@ export default function PanelMonetizacion({
     </div>
   );
 }
+
 
 
 

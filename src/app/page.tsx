@@ -1175,7 +1175,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
               }}
               className="bg-slate-950 relative w-full aspect-video max-h-[540px] flex items-center justify-center group"
             >
-              <video key={videoActivo.id} autoPlay playsInline preload="auto" src={videoActivo.video_url}
+              <video key={videoActivo.id} preload="auto" src={videoActivo.video_url}
                 poster={videoActivo.miniatura_url || undefined}
                 controls
                 controlsList="nodownload noplaybackrate"
@@ -2015,6 +2015,8 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
+
 
 
 

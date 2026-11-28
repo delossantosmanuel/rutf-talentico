@@ -1543,7 +1543,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                           <span className="w-2 h-2 rounded-full bg-[#FF6B00] animate-ping" />
                           <span>En escena</span>
                         </div>
-                      )}
+                      </>)}
                     </div>
                   <div className="p-4 space-y-2">
                     <h4 onClick={() => abrirVideo(v)} className="font-bold text-sm line-clamp-1 cursor-pointer">{v.titulo}</h4>
@@ -2016,6 +2016,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

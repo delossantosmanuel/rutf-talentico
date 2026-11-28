@@ -11,7 +11,7 @@ import { BarraInstitucional, PieLegal } from "../institucional";
 import { CampanaNotificaciones, reproducirSonidoRUTF } from "../notificaciones";
 import PanelMonetizacion from "../monetizacion";
 
-import { iniciarNotificacionesCreadores } from "../notificacionesNativas";
+import { iniciarNotificacionesCreadores, registrarPushRemotoEnTelefono } from "../notificacionesNativas";
 import { App as CapApp } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
 import {
@@ -494,7 +494,7 @@ const [menuCuenta, setMenuCuenta] = useState(false);
 
   useEffect(() => {
     cargarDatos();
-    iniciarNotificacionesCreadores(() => setTab("subir"));
+    iniciarNotificacionesCreadores(() => setTab("subir")); registrarPushRemotoEnTelefono();
            CapApp.addListener("appUrlOpen", async ({ url }) => {
       if (url && url.includes("login-callback")) {
         try {
@@ -2034,6 +2034,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

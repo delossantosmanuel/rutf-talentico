@@ -15,7 +15,7 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
   const [filtro, setFiltro] = useState<"recientes" | "rendimiento" | "largos" | "shorts">("recientes");
   const [enviandoId, setEnviandoId] = useState<string | null>(null);
   const [rondasPorVideo, setRondasPorVideo] = useState<Record<string, number>>({});
-  const [estadoMsg, setEstadoMsg] = useState<string | null>(null); const [alcancePush, setAlcancePush] = useState<number>(0);
+  const [estadoMsg, setEstadoMsg] = useState<string | null>(null); const [alcancePush, setAlcancePush] = useState<number>(0); const [tokensActivos, setTokensActivos] = useState<number>(0);
 
   const cargarTodo = async (pausa6s = false, termino = "") => {
     if (pausa6s) setActualizandoLento(true);
@@ -26,7 +26,7 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
       if (q) query = query.or(`titulo.ilike.%${q}%,creador.ilike.%${q}%`);
       const [{ data }] = await Promise.all([query, pausa6s ? new Promise((r) => setTimeout(r, 6000)) : Promise.resolve()]);
       const lista = data || [];
-      setVideos(lista);
+      setVideos(lista); const { count: cTok } = await supabase.from("notificaciones").select("id", { count: "exact", head: true }).eq("tipo", "token"); setTokensActivos(cTok || 0);
       if (lista.length > 0) {
         const { data: notifs } = await supabase.from("notificaciones").select("mensaje").eq("tipo", "recomendado").limit(1000);
         const conteo: Record<string, number> = {};
@@ -72,7 +72,7 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
       <div className="flex items-center justify-between gap-3 bg-[#0F172A] border border-amber-400/40 rounded-2xl p-4">
         <div className="flex items-center gap-3">
           <select value={alcancePush} onChange={(e) => setAlcancePush(Number(e.target.value))} className="px-2.5 py-1.5 rounded-full bg-[#1E293B] border border-amber-400/40 text-[11px] font-extrabold text-amber-300 outline-none"><option value={0}>Alcance: Todos (Ilimitado)</option><option value={100}>Alcance: 100 usuarios</option><option value={1000}>Alcance: 1,000 usuarios</option><option value={10000}>Alcance: 10,000 usuarios</option><option value={100000}>Alcance: 100,000 usuarios</option><option value={1000000}>Alcance: 1,000,000 usuarios</option></select><button type="button" onClick={onVolver} className="p-2 rounded-full bg-[#1E293B] hover:bg-[#2563EB]"><ArrowLeft className="w-4 h-4" /></button>
-          <div><span className="text-[10px] font-black uppercase tracking-wider text-amber-400">Consola Privada del Fundador</span><h2 className="text-base sm:text-lg font-black">Impulso Editorial y Difusión ({videos.length.toLocaleString()} videos)</h2></div>
+          <div><span className="text-[10px] font-black uppercase tracking-wider text-amber-400">Consola Privada del Fundador</span><h2 className="text-base sm:text-lg font-black">Impulso Editorial y Difusión ({videos.length.toLocaleString()} videos • {tokensActivos} teléfonos conectados)</h2></div>
         </div>
         <button type="button" disabled={actualizandoLento} onClick={() => cargarTodo(true, busqueda)} className="px-3.5 py-2 rounded-full bg-[#1E293B] hover:bg-[#2563EB] text-xs font-black text-[#38BDF8] flex items-center gap-1.5">
           <RefreshCw className={`w-3.5 h-3.5 ${actualizandoLento ? "animate-spin" : ""}`} /><span>{actualizandoLento ? "Sincronizando (6s)..." : "Actualizar"}</span>
@@ -118,6 +118,7 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
     </div>
   );
 }
+
 
 
 

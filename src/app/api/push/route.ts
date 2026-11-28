@@ -9,8 +9,7 @@ function messagingRT() {
     const ini = raw.indexOf("{");
     const fin = raw.lastIndexOf("}");
     if (ini === -1 || fin === -1) throw new Error("Falta FIREBASE_SERVICE_ACCOUNT_JSON");
-    const cred = JSON.parse(raw.slice(ini, fin + 1));
-    initializeApp({ credential: cert(cred) });
+    initializeApp({ credential: cert(JSON.parse(raw.slice(ini, fin + 1))) });
   }
   return getMessaging();
 }
@@ -23,7 +22,7 @@ export async function POST(req: Request) {
     if (body.accion === "registrar" && body.token) {
       const tok = String(body.token);
       await m.subscribeToTopic(tok, "rutf_comunidad");
-      await sb.from("notificaciones").upsert({ id: `tok_${tok.slice(0, 24)}`, destinatario_username: "__PUSH_TOKEN__", actor_username: "FCM", tipo: "token", mensaje: tok }, { onConflict: "id" });
+      await sb.from("notificaciones").upsert({ id: "tok_" + tok.slice(0, 24), destinatario_username: "__PUSH_TOKEN__", actor_username: "FCM", tipo: "token", mensaje: tok }, { onConflict: "id" });
       return NextResponse.json({ ok: true });
     }
     if (body.accion === "difundir") {
@@ -53,5 +52,3 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: e?.message || "Error push" }, { status: 500 });
   }
 }
-
-

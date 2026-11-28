@@ -279,11 +279,11 @@ export default function PanelMonetizacion({
       claseColumna: "col-span-2 sm:col-span-1",
     },
   ];
-    if (mostrarPanelEditorial && esAdminOficial) {
+    if (mostrarPanelEditorial && esAdminOficial && usuario) {
     return (
       <PanelEditorialFundador
         supabase={supabase}
-        usuario={usuario}
+        usuario={usuario!}
         onVolver={() => setMostrarPanelEditorial(false)}
       />
     );
@@ -461,5 +461,6 @@ export default function PanelMonetizacion({
     </div>
   );
 }
+
 
 

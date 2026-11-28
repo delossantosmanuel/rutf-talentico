@@ -669,6 +669,7 @@ const [menuCuenta, setMenuCuenta] = useState(false);
 
   const abrirVideo = (v: Video) => {
     setVideoActivo(v);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
     cargarComentarios(v.id);
   };
 
@@ -1178,7 +1179,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
               }}
               className="bg-slate-950 relative w-full aspect-video max-h-[540px] flex items-center justify-center group"
             >
-              <video preload="auto" src={videoActivo.video_url}
+              <video key={videoActivo.id} autoPlay playsInline preload="auto" src={videoActivo.video_url}
                 poster={videoActivo.miniatura_url || undefined}
                 controls
                 controlsList="nodownload noplaybackrate"
@@ -2018,6 +2019,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

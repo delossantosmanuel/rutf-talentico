@@ -1515,7 +1515,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
           {recomendados.filter(v => v.tipo === "largo").map((v, idx) => (
   <React.Fragment key={v.id}>
 
-                  <div key={v.id} className="bg-gradient-to-b from-[#162032] to-[#0F172A] rounded-[22px] border border-[#2A3A54] text-[#F8FAFC] overflow-hidden shadow-md md:odd:-rotate-[0.8deg] md:even:rotate-[0.8deg] md:hover:rotate-0 md:hover:-translate-y-1.5 md:hover:scale-[1.03] md:hover:border-[#FF6B00] md:hover:shadow-[0_14px_34px_rgba(37,99,235,0.32)] transition-all duration-300">
+                  <div key={v.id} className="relative bg-gradient-to-b from-[#162032] to-[#0F172A] rounded-[22px] border border-[#2A3A54] text-[#F8FAFC] overflow-hidden shadow-md md:odd:-rotate-[0.8deg] md:even:rotate-[0.8deg] md:hover:rotate-0 md:hover:-translate-y-1.5 md:hover:scale-[1.03] md:hover:border-[#FF6B00] md:hover:shadow-[0_14px_34px_rgba(37,99,235,0.32)] transition-all duration-300">
                                       <div data-video-largo-id={v.id} onClick={() => abrirVideo(v)} className="relative aspect-video bg-slate-900 flex items-center justify-center cursor-pointer overflow-hidden group">
                       {videoAutoplayId === v.id ? (
                         <video
@@ -1537,7 +1537,8 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                           className="w-full h-full object-cover opacity-90"
                         />
                       )}
-                      {videoAutoplayId === v.id && (
+                      {videoAutoplayId === v.id && (<>
+                            <div className="pointer-events-none absolute inset-0 z-20 rounded-[22px] border-2 border-[#38BDF8] shadow-[inset_0_0_28px_rgba(56,189,248,0.65),0_0_24px_rgba(255,107,0,0.45)] animate-[ping_0.75s_cubic-bezier(0,0,0.2,1)_1_forwards]" />
                         <div className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0B1120]/85 backdrop-blur-md border border-[#FF6B00]/50 text-[#F8FAFC] text-[10px] font-black tracking-wide shadow-md">
                           <span className="w-2 h-2 rounded-full bg-[#FF6B00] animate-ping" />
                           <span>En escena</span>
@@ -2015,6 +2016,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

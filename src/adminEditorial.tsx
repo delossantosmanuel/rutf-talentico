@@ -65,7 +65,7 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
     }
   };
 
-  const notificarComunidadDoble = async (v: any) => { const rondaActual = rondasPorVideo[v.id] || 0; if (enviandoId) return; const sig = rondaActual === 1 ? 2 : 1; const rondaGuardada = sig >= 2 ? 0 : 1; setEnviandoId(v.id); try { const limpia = (v.etiquetas || "").replace(/\s*\|(NOTIF\d+|RONDAS):[^|]+/g, "").trim(); const nuevas = `${limpia} |NOTIF${sig}:${new Date().toISOString()} |RONDAS:${rondaGuardada}`.trim(); const { error } = await supabase.from("videos").update({ etiquetas: nuevas }).eq("id", v.id); if (!error) { setVideos((prev) => prev.map((x) => x.id === v.id ? { ...x, etiquetas: nuevas } : x)); setRondasPorVideo((prev) => ({ ...prev, [v.id]: rondaGuardada })); await notificarEventoEnTelefono(`✨ Talento en Escena RT • @${v.creador}`, v.titulo, v.id, v.miniatura_url); setEstadoMsg(`✓ Notificación ${sig}/2 enviada a todos los teléfonos y campanitas para "${v.titulo}".`); } } finally { setEnviandoId(null); } };
+  const notificarComunidadDoble = async (v: any) => { const rondaActual = rondasPorVideo[v.id] || 0; if (enviandoId) return; const sig = rondaActual === 1 ? 2 : 1; const rondaGuardada = sig >= 2 ? 0 : 1; setEnviandoId(v.id); try { const limpia = (v.etiquetas || "").replace(/\s*\|(NOTIF\d+|RONDAS):[^|]+/g, "").trim(); const nuevas = `${limpia} |NOTIF${sig}:${new Date().toISOString()} |RONDAS:${rondaGuardada}`.trim(); const { error } = await supabase.from("videos").update({ etiquetas: nuevas }).eq("id", v.id); if (!error) { setVideos((prev) => prev.map((x) => x.id === v.id ? { ...x, etiquetas: nuevas } : x)); setRondasPorVideo((prev) => ({ ...prev, [v.id]: rondaGuardada })); await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accion: "difundir", email: usuario.email, title: `✨ Talento en Escena RT • @${v.creador}`, body: v.titulo, image: v.miniatura_url || "", videoId: v.id }) }).catch(() => {}); await notificarEventoEnTelefono(`✨ Talento en Escena RT • @${v.creador}`, v.titulo, v.id, v.miniatura_url); setEstadoMsg(`✓ Notificación ${sig}/2 enviada a todos los teléfonos y campanitas para "${v.titulo}".`); } } finally { setEnviandoId(null); } };
 
   return (
     <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-5 text-[#F8FAFC]">
@@ -118,6 +118,7 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
     </div>
   );
 }
+
 
 
 

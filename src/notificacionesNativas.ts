@@ -87,3 +87,26 @@ export async function notificarEventoEnTelefono(
   } catch {}
 }
 
+
+import { PushNotifications } from "@capacitor/push-notifications";
+
+export async function registrarPushRemotoEnTelefono() {
+  try {
+    if (!Capacitor.isNativePlatform()) return;
+    let perm = await PushNotifications.checkPermissions();
+    if (perm.receive !== "granted") perm = await PushNotifications.requestPermissions();
+    if (perm.receive !== "granted") return;
+    await PushNotifications.removeAllListeners();
+    PushNotifications.addListener("registration", async (t) => {
+      await fetch("https://vercel.app", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accion: "registrar", token: t.value }),
+      }).catch(() => {});
+    });
+    PushNotifications.addListener("pushNotificationReceived", (n) => {
+      notificarEventoEnTelefono(n.title || "RUTF Talentico", n.body || "", String(n.data?.videoId || ""));
+    });
+    await PushNotifications.register();
+  } catch {}
+}

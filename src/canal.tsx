@@ -597,7 +597,8 @@ onToggleFan,
                   onClick={() => onAbrirVideo(v)}
                   className="relative aspect-video bg-gradient-to-br from-[#1E293B] via-[#2563EB]/30 to-[#FF6B00]/25 rounded-t-2xl overflow-hidden cursor-pointer group"
                 >
-                  {v.miniatura_url ? (
+                  {!soloLectura && (<button type="button" onClick={(e) => { e.stopPropagation(); abrirEstudioEdicion(v); }} className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5 bg-[#0B1120]/90 hover:bg-gradient-to-r hover:from-[#2563EB] hover:to-[#FF6B00] text-[#F8FAFC] px-3 py-1.5 rounded-full text-[11px] font-black border border-[#38BDF8]/50 shadow-lg backdrop-blur-md transition"><img src="/icon.png" alt="RT" className="w-4 h-4 rounded-full" /><span>Estudio RT • Editar</span></button>)}
+                        {v.miniatura_url ? (
                     <img
                       src={v.miniatura_url}
                       alt={v.titulo}
@@ -1290,6 +1291,7 @@ export function ModalCompartir({
     </div>
   );
 }
+
 
 
 

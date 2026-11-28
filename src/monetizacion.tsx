@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import PantallaPagosPaypal from "./pagosPaypal";
 import PanelAdminPagos, { CORREO_ADMIN_OFICIAL } from "./adminPagos";
+import PanelEditorialFundador from "./adminEditorial";
 
 
 type Props = {
@@ -84,6 +85,7 @@ export default function PanelMonetizacion({
   const [faqAbierta, setFaqAbierta] = useState<number | null>(0);
   const [mostrarFormularioPaypal, setMostrarFormularioPaypal] = useState(false);
     const [mostrarPanelAdmin, setMostrarPanelAdmin] = useState(false);
+  const [mostrarPanelEditorial, setMostrarPanelEditorial] = useState(false);
   const esAdminOficial =
     Boolean(usuario?.email) &&
     usuario!.email.trim().toLowerCase() === CORREO_ADMIN_OFICIAL;
@@ -277,7 +279,16 @@ export default function PanelMonetizacion({
       claseColumna: "col-span-2 sm:col-span-1",
     },
   ];
-    if (mostrarPanelAdmin && esAdminOficial) {
+    if (mostrarPanelEditorial && esAdminOficial) {
+    return (
+      <PanelEditorialFundador
+        supabase={supabase}
+        usuario={usuario}
+        onVolver={() => setMostrarPanelEditorial(false)}
+      />
+    );
+  }
+  if (mostrarPanelAdmin && esAdminOficial) {
     return (
       <PanelAdminPagos
         supabase={supabase}
@@ -450,4 +461,5 @@ export default function PanelMonetizacion({
     </div>
   );
 }
+
 

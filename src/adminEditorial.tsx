@@ -31,9 +31,7 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
         const { data: notifs } = await supabase.from("notificaciones").select("mensaje").eq("tipo", "recomendado").limit(1000);
         const conteo: Record<string, number> = {};
         for (const v of lista) {
-          const r2 = (v.etiquetas || "").includes("|NOTIF2:");
-          const r1 = (v.etiquetas || "").includes("|NOTIF1:");
-          conteo[v.id] = r2 ? 2 : r1 ? 1 : 0;
+          const mR = (v.etiquetas || "").match(/\|RONDAS:(\d+)/); conteo[v.id] = mR ? Number(mR.at(1) || 0) : 0;
         }
         setRondasPorVideo(conteo);
       }
@@ -67,7 +65,7 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
     }
   };
 
-  const notificarComunidadDoble = async (v: any) => { const rondaActual = rondasPorVideo[v.id] || 0; if (enviandoId) return; const sig = rondaActual >= 1 ? 2 : 1; setEnviandoId(v.id); try { const limpia = (v.etiquetas || "").replace(new RegExp(`\\s*\\|NOTIF${sig}:[^|]+`, "g"), "").trim(); const nuevas = `${limpia} |NOTIF${sig}:${new Date().toISOString()}`.trim(); const { error } = await supabase.from("videos").update({ etiquetas: nuevas }).eq("id", v.id); if (!error) { setVideos((prev) => prev.map((x) => x.id === v.id ? { ...x, etiquetas: nuevas } : x)); setRondasPorVideo((prev) => ({ ...prev, [v.id]: sig >= 2 ? 0 : sig })); await notificarEventoEnTelefono(`✨ Talento en Escena RT • @${v.creador}`, v.titulo, v.id, v.miniatura_url); setEstadoMsg(`✓ Notificación ${sig}/2 enviada a todos los teléfonos y campanitas para "${v.titulo}".`); } } finally { setEnviandoId(null); } };
+  const notificarComunidadDoble = async (v: any) => { const rondaActual = rondasPorVideo[v.id] || 0; if (enviandoId) return; const sig = rondaActual === 1 ? 2 : 1; const rondaGuardada = sig >= 2 ? 0 : 1; setEnviandoId(v.id); try { const limpia = (v.etiquetas || "").replace(/\s*\|(NOTIF\d+|RONDAS):[^|]+/g, "").trim(); const nuevas = `${limpia} |NOTIF${sig}:${new Date().toISOString()} |RONDAS:${rondaGuardada}`.trim(); const { error } = await supabase.from("videos").update({ etiquetas: nuevas }).eq("id", v.id); if (!error) { setVideos((prev) => prev.map((x) => x.id === v.id ? { ...x, etiquetas: nuevas } : x)); setRondasPorVideo((prev) => ({ ...prev, [v.id]: rondaGuardada })); await notificarEventoEnTelefono(`✨ Talento en Escena RT • @${v.creador}`, v.titulo, v.id, v.miniatura_url); setEstadoMsg(`✓ Notificación ${sig}/2 enviada a todos los teléfonos y campanitas para "${v.titulo}".`); } } finally { setEnviandoId(null); } };
 
   return (
     <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-5 text-[#F8FAFC]">
@@ -120,6 +118,7 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
     </div>
   );
 }
+
 
 
 

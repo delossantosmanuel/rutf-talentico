@@ -7,7 +7,7 @@ function messagingRT() {
   if (!getApps().length) {
     const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
     if (!raw) throw new Error("Falta FIREBASE_SERVICE_ACCOUNT_JSON");
-    const cred = JSON.parse(raw.replace(/^'|'$/g, ""));
+    const cred = JSON.parse(raw.replace(/^FIREBASE_SERVICE_ACCOUNT_JSON=/i, "").replace(/^['"]|['"]$/g, "").trim());
     initializeApp({ credential: cert(cred) });
   }
   return getMessaging();
@@ -57,4 +57,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: e?.message || "Error push" }, { status: 500 });
   }
 }
+
 

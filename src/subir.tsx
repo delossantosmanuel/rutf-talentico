@@ -227,7 +227,7 @@ export default function SubirVideoForm({ supabase, canalActual, onPublicado }: P
       clearInterval(intervalo);
       const totalMB = (archivo.size / (1024 * 1024)).toFixed(1);
       const { data: dataVid, error: errVid } = await supabase.functions.invoke("firmar-r2", {
-        body: { carpeta: "videos", nombreArchivo: archivo.name },
+        body: { carpeta: "videos", nombreArchivo: `${Date.now()}-${archivo.name}` },
       });
       if (errVid || !dataVid?.uploadUrl) throw new Error(errVid?.message || dataVid?.error || "Error firmando video");
 
@@ -553,6 +553,7 @@ export default function SubirVideoForm({ supabase, canalActual, onPublicado }: P
     </form>
   );
 }
+
 
 
 

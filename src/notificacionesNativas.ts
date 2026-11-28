@@ -107,7 +107,8 @@ export async function registrarPushRemotoEnTelefono() {
     PushNotifications.addListener("pushNotificationReceived", (n) => {
       notificarEventoEnTelefono(n.title || "RUTF Talentico", n.body || "", String(n.data?.videoId || ""));
     });
-    await PushNotifications.createChannel({ id: "rutf_push_canal", name: "Estrenos RUTF Talentico", description: "Alertas de talentos recomendados", importance: 5, visibility: 1, sound: "default", vibration: true }).catch(() => {}); await PushNotifications.register();
+    await PushNotifications.createChannel({ id: "rutf_push_canal", name: "Estrenos RUTF Talentico", description: "Alertas de talentos recomendados", importance: 5, visibility: 1, sound: "default", vibration: true }).catch(() => {}); await PushNotifications.createChannel({ id: "rutf_push_canal", name: "Estrenos RUTF Talentico", description: "Alertas de talentos recomendados", importance: 5, visibility: 1, sound: "default", vibration: true }).catch(() => {}); await PushNotifications.register();
   } catch {}
 }
+
 

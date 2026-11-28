@@ -1511,7 +1511,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
           <div className="space-y-8">
             <section>
               <h3 className="font-extrabold mb-3 text-[#F8FAFC] flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />Escenario Principal</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 w-full max-w-7xl mx-auto gap-5 px-1">
+              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 w-full max-w-7xl mx-auto gap-5 px-1">
           {recomendados.filter(v => v.tipo === "largo").map((v, idx) => (
   <React.Fragment key={v.id}>
 
@@ -1546,10 +1546,10 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                     </div>
                   <div className="p-4 space-y-2">
                     <h4 onClick={() => abrirVideo(v)} className="font-bold text-sm line-clamp-1 cursor-pointer">{v.titulo}</h4>
-                    <div className="flex items-center justify-between text-xs text-[#94A3B8]">
+                    <div className="flex items-center justify-between gap-2 text-xs text-[#94A3B8]">
                       {renderCreador(v.creador)}
                       {esMiCanal(v.creador) ? (
-                        <span className="text-[11px] font-bold text-blue-600">Tu Canal</span>
+                        <span className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-[11px] font-extrabold text-blue-400">Tu Canal</span>
                       ) : (
                         <button
                           type="button"
@@ -1557,7 +1557,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                           className={`px-3 py-1 rounded-full text-[11px] font-black transition ${
                             suscritos[v.creador]
                               ? "bg-slate-900 text-white"
-                              : "bg-gradient-to-r from-[#2563EB] to-[#FF6B00] hover:opacity-95 text-white shadow-xs"
+                              : "bg-gradient-to-r from-[#2563EB] to-[#FF6B00] hover:opacity-95 text-white shadow-xs shrink-0 whitespace-nowrap px-2.5 py-1 text-[11px]"
                           }`}
                         >
                           {suscritos[v.creador] ? "Eres Fan ✓" : "Hazte Fan"}
@@ -2015,6 +2015,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

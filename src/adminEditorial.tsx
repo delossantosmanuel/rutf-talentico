@@ -67,7 +67,7 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
     }
   };
 
-  const notificarComunidadDoble = async (v: any) => { const rondaActual = rondasPorVideo[v.id] || 0; if (enviandoId || rondaActual >= 2) return; const sig = rondaActual + 1; setEnviandoId(v.id); try { const limpia = (v.etiquetas || "").replace(new RegExp(`\\s*\\|NOTIF${sig}:[^|]+`, "g"), "").trim(); const nuevas = `${limpia} |NOTIF${sig}:${new Date().toISOString()}`.trim(); const { error } = await supabase.from("videos").update({ etiquetas: nuevas }).eq("id", v.id); if (!error) { setVideos((prev) => prev.map((x) => x.id === v.id ? { ...x, etiquetas: nuevas } : x)); setRondasPorVideo((prev) => ({ ...prev, [v.id]: sig })); await notificarEventoEnTelefono(`🔥 Recomendado por RUTF: @${v.creador}`, v.titulo, v.id); setEstadoMsg(`✓ Notificación ${sig}/2 enviada a todos los teléfonos y campanitas para "${v.titulo}".`); } } finally { setEnviandoId(null); } };
+  const notificarComunidadDoble = async (v: any) => { const rondaActual = rondasPorVideo[v.id] || 0; if (enviandoId) return; const sig = rondaActual >= 1 ? 2 : 1; setEnviandoId(v.id); try { const limpia = (v.etiquetas || "").replace(new RegExp(`\\s*\\|NOTIF${sig}:[^|]+`, "g"), "").trim(); const nuevas = `${limpia} |NOTIF${sig}:${new Date().toISOString()}`.trim(); const { error } = await supabase.from("videos").update({ etiquetas: nuevas }).eq("id", v.id); if (!error) { setVideos((prev) => prev.map((x) => x.id === v.id ? { ...x, etiquetas: nuevas } : x)); setRondasPorVideo((prev) => ({ ...prev, [v.id]: sig >= 2 ? 0 : sig })); await notificarEventoEnTelefono(`✨ Talento en Escena RT • @${v.creador}`, v.titulo, v.id, v.miniatura_url); setEstadoMsg(`✓ Notificación ${sig}/2 enviada a todos los teléfonos y campanitas para "${v.titulo}".`); } } finally { setEnviandoId(null); } };
 
   return (
     <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-5 text-[#F8FAFC]">
@@ -110,7 +110,7 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
                   <button type="button" onClick={() => aplicarImpulso(v, 24)} className="px-2.5 py-1.5 rounded-lg bg-[#0B1120] hover:bg-amber-400 hover:text-slate-950 border border-[#2A3A54] text-[11px] font-extrabold flex items-center gap-1"><Clock className="w-3 h-3" /> 24h</button>
                   <button type="button" onClick={() => aplicarImpulso(v, 72)} className="px-2.5 py-1.5 rounded-lg bg-[#0B1120] hover:bg-amber-400 hover:text-slate-950 border border-[#2A3A54] text-[11px] font-extrabold flex items-center gap-1"><Sparkles className="w-3 h-3" /> 3 días</button>
                   {activo && <button type="button" onClick={() => aplicarImpulso(v, 0)} className="px-2.5 py-1.5 rounded-lg bg-red-500/20 text-red-300 border border-red-500/40 text-[11px] font-extrabold">Quitar</button>}
-                  <button type="button" disabled={enviandoId === v.id || rondas >= 2} onClick={() => notificarComunidadDoble(v)} className={`px-3 py-1.5 rounded-lg text-[11px] font-black flex items-center gap-1 shadow ${rondas >= 2 ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" : "bg-gradient-to-r from-[#2563EB] to-[#FF6B00] text-white"}`}><Bell className="w-3 h-3" /> {enviandoId === v.id ? "Enviando..." : rondas >= 2 ? "Notificado (2/2)" : `Notificar (${rondas}/2)`}</button>
+                  <button type="button" disabled={enviandoId === v.id} onClick={() => notificarComunidadDoble(v)} className={`px-3 py-1.5 rounded-lg text-[11px] font-black flex items-center gap-1 shadow ${"bg-gradient-to-r from-[#2563EB] to-[#FF6B00] text-white"}`}><Bell className="w-3 h-3" /> {enviandoId === v.id ? "Enviando..." : `Notificar (${rondas}/2)`}</button>
                 </div>
               </div>
             );
@@ -120,6 +120,7 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
     </div>
   );
 }
+
 
 
 

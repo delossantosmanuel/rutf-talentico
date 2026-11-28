@@ -1,4 +1,4 @@
-import { Capacitor } from "@capacitor/core";
+﻿import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 
 export async function iniciarNotificacionesCreadores(alAbrirSubir: () => void) {
@@ -64,7 +64,7 @@ export async function iniciarNotificacionesCreadores(alAbrirSubir: () => void) {
 export async function notificarEventoEnTelefono(
   titulo: string,
   mensaje: string,
-  videoId?: string
+  videoId?: string, imagenUrl?: string | null
 ) {
   if (!Capacitor.isNativePlatform()) return;
   try {
@@ -79,10 +79,11 @@ export async function notificarEventoEnTelefono(
           body: mensaje,
           smallIcon: "ic_launcher",
           largeIcon: "ic_launcher",
-          schedule: { at: new Date(Date.now() + 800) },
+          schedule: { at: new Date(Date.now() + 1200), allowWhileIdle: true }, attachments: imagenUrl ? [{ id: "thumb", url: imagenUrl }] : undefined,
           extra: videoId ? { destino: "video", videoId } : { destino: "inicio" },
         },
       ],
     });
   } catch {}
 }
+

@@ -1511,11 +1511,11 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
           <div className="space-y-8">
             <section>
               <h3 className="font-extrabold mb-3 text-[#F8FAFC] flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />Escenario Principal</h3>
-              <div className="grid grid-cols-1 max-w-2xl mx-auto gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 w-full max-w-7xl mx-auto gap-5 px-1">
           {recomendados.filter(v => v.tipo === "largo").map((v, idx) => (
   <React.Fragment key={v.id}>
 
-                  <div key={v.id} className="bg-[#162032] rounded-[18px] border border-[#2A3A54] text-[#F8FAFC] overflow-hidden shadow-sm">
+                  <div key={v.id} className="bg-gradient-to-b from-[#162032] to-[#0F172A] rounded-[22px] border border-[#2A3A54] text-[#F8FAFC] overflow-hidden shadow-md md:odd:-rotate-[0.8deg] md:even:rotate-[0.8deg] md:hover:rotate-0 md:hover:-translate-y-1.5 md:hover:scale-[1.03] md:hover:border-[#FF6B00] md:hover:shadow-[0_14px_34px_rgba(37,99,235,0.32)] transition-all duration-300">
                                       <div data-video-largo-id={v.id} onClick={() => abrirVideo(v)} className="relative aspect-video bg-slate-900 flex items-center justify-center cursor-pointer overflow-hidden group">
                       {videoAutoplayId === v.id ? (
                         <video
@@ -2015,6 +2015,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

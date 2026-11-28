@@ -36,7 +36,7 @@ export async function POST(req: Request) {
       const limite = Number(body.limite || 0);
       const payloadBase = {
         notification: { title: String(body.title || "RUTF Talentico"), body: String(body.body || ""), ...(img ? { imageUrl: img } : {}) },
-        android: { priority: "high" as const, notification: { icon: "ic_launcher", channelId: "rutf_push_canal", channelId: "rutf_push_canal", color: "#FF6B00", ...(img ? { imageUrl: img } : {}) } },
+        android: { priority: "high" as const, notification: { icon: "ic_launcher", channelId: "rutf_push_canal", color: "#FF6B00", ...(img ? { imageUrl: img } : {}) } },
         data: { videoId: String(body.videoId || "") },
       };
       if (limite > 0) {
@@ -57,6 +57,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: e?.message || "Error push" }, { status: 500 });
   }
 }
+
 
 
 

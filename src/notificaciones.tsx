@@ -9,6 +9,7 @@ export type NotificacionRUTF = {
   titulo: string;
   mensaje: string;
   videoId?: string;
+  miniaturaUrl?: string | null;
   leida: boolean;
   fecha: string;
 };
@@ -104,10 +105,10 @@ export function CampanaNotificaciones({
         const mR1 = ((v as any).etiquetas || "").match(/\|NOTIF1:([^\s|]+)/);
         if (mR2) {
           const idR2 = `rec2_${v.id}`;
-          listaGenerada.push({ id: idR2, tipo: "nuevo_video", titulo: `🔥 Recomendado por RUTF: @${v.creador}`, mensaje: v.titulo, videoId: v.id, leida: Boolean(leidasGuardadas[idR2]), fecha: "Destacado" });
+          listaGenerada.push({ id: idR2, tipo: "nuevo_video", titulo: `🔥 Recomendado por RUTF: @${v.creador}`, mensaje: v.titulo, videoId: v.id, miniaturaUrl: (v as any).miniatura_url || null, leida: Boolean(leidasGuardadas[idR2]), fecha: "Destacado" });
         } else if (mR1) {
           const idR1 = `rec1_${v.id}`;
-          listaGenerada.push({ id: idR1, tipo: "nuevo_video", titulo: `🔥 Recomendado por RUTF: @${v.creador}`, mensaje: v.titulo, videoId: v.id, leida: Boolean(leidasGuardadas[idR1]), fecha: "Destacado" });
+          listaGenerada.push({ id: idR1, tipo: "nuevo_video", titulo: `🔥 Recomendado por RUTF: @${v.creador}`, mensaje: v.titulo, videoId: v.id, miniaturaUrl: (v as any).miniatura_url || null, leida: Boolean(leidasGuardadas[idR1]), fecha: "Destacado" });
         }
         const estaSuscrito = suscritos[v.creador];
         const alertasActivas = notifCreador[v.creador] !== "ninguna";
@@ -274,5 +275,6 @@ export function CampanaNotificaciones({
     </div>
   );
 }
+
 
 

@@ -597,7 +597,7 @@ onToggleFan,
                   onClick={() => onAbrirVideo(v)}
                   className="relative aspect-video bg-gradient-to-br from-[#1E293B] via-[#2563EB]/30 to-[#FF6B00]/25 rounded-t-2xl overflow-hidden cursor-pointer group"
                 >
-                  {!soloLectura && (<button type="button" onClick={(e) => { e.stopPropagation(); abrirEstudioEdicion(v); }} className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5 bg-[#0B1120]/90 hover:bg-gradient-to-r hover:from-[#2563EB] hover:to-[#FF6B00] text-[#F8FAFC] px-3 py-1.5 rounded-full text-[11px] font-black border border-[#38BDF8]/50 shadow-lg backdrop-blur-md transition"><img src="/icon.png" alt="RT" className="w-4 h-4 rounded-full" /><span>Estudio RT • Editar</span></button>)}
+                  {!soloLectura && (<button type="button" onClick={(e) => { e.stopPropagation(); abrirEstudioEdicion(v); }} className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5 bg-[#0B1120]/90 hover:bg-gradient-to-r hover:from-[#2563EB] hover:to-[#FF6B00] text-[#F8FAFC] px-3 py-1.5 rounded-full text-[11px] font-black border border-[#38BDF8]/50 shadow-lg backdrop-blur-md transition"><span className="relative flex items-center justify-center"><span className="animate-ping absolute inline-flex h-4 w-4 rounded-full bg-[#38BDF8] opacity-40"></span><img src="/icon.png" alt="RT" className="relative w-4 h-4 rounded-full ring-1 ring-[#38BDF8]" /></span><span>Estudio RT • Editar</span></button>)}
                         {v.miniatura_url ? (
                     <img
                       src={v.miniatura_url}
@@ -837,8 +837,8 @@ onToggleFan,
       )}
 
             {videoAEditar && (
-        <div onClick={() => !guardandoEdicion && setVideoAEditar(null)} className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl bg-[#0F172A] border border-[#38BDF8]/40 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 text-[#F8FAFC]">
+        <div onClick={() => !guardandoEdicion && setVideoAEditar(null)} className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-xl max-h-[92vh] overflow-y-auto bg-[#0F172A] border border-[#38BDF8]/40 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-3.5 text-[#F8FAFC] my-auto">
             <div className="flex items-center justify-between border-b border-[#1E293B] pb-4">
               <div className="flex items-center gap-3">
                 <img src="/icon.png" alt="RT" className="w-10 h-10 rounded-full ring-2 ring-[#FF6B00]" />
@@ -864,8 +864,8 @@ onToggleFan,
             </div>
             <div className="space-y-3">
               <div>
-                <div className="flex justify-between text-xs font-extrabold mb-1"><span>Título del video</span><span className="text-[#38BDF8]">{editTitulo.length}/100</span></div>
-                <input type="text" maxLength={100} value={editTitulo} onChange={(e) => setEditTitulo(e.target.value)} className="w-full bg-[#162032] border border-[#2A3A54] focus:border-[#38BDF8] rounded-xl px-4 py-2.5 text-sm font-bold text-[#F8FAFC] outline-none" />
+                <div className="flex justify-between text-xs font-extrabold mb-1"><span className="flex items-center gap-2">Título del video{editTitulo.trim().length >= 15 && editTitulo.trim().length <= 65 && <span className="text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full">✓ ¡Excelente! Título optimizado</span>}</span><span className="text-[#38BDF8]">{editTitulo.length}/80</span></div>
+                <input type="text" minLength={10} maxLength={80} value={editTitulo} onChange={(e) => setEditTitulo(e.target.value)} className="w-full bg-[#162032] border border-[#2A3A54] focus:border-[#38BDF8] rounded-xl px-4 py-2.5 text-sm font-bold text-[#F8FAFC] outline-none" />
               </div>
               <div>
                 <label className="block text-xs font-extrabold mb-1">Esencia Creativa</label>
@@ -876,8 +876,8 @@ onToggleFan,
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-extrabold mb-1">Descripción oficial</label>
-                <textarea rows={3} value={editDesc} onChange={(e) => setEditDesc(e.target.value)} className="w-full bg-[#162032] border border-[#2A3A54] focus:border-[#38BDF8] rounded-xl px-4 py-2.5 text-xs font-medium text-[#F8FAFC] outline-none" />
+                <div className="flex justify-between text-xs font-extrabold mb-1"><span className="flex items-center gap-2">Descripción oficial{editDesc.trim().length > 30 && <span className="text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full">✓ Ficha completa – presentación profesional</span>}</span><span className="text-[#38BDF8]">{editDesc.length}/1000</span></div>
+                <textarea rows={3} minLength={20} maxLength={1000} value={editDesc} onChange={(e) => setEditDesc(e.target.value)} className="w-full bg-[#162032] border border-[#2A3A54] focus:border-[#38BDF8] rounded-xl px-4 py-2.5 text-xs font-medium text-[#F8FAFC] outline-none" />
               </div>
             </div>
             {guardandoEdicion && (
@@ -889,7 +889,7 @@ onToggleFan,
             {edicionExitosa && <div className="bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-black px-4 py-2.5 rounded-xl text-center">✓ ¡Cambios publicados en tiempo real en toda la plataforma!</div>}
             <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#1E293B]">
               <button type="button" disabled={guardandoEdicion} onClick={() => setVideoAEditar(null)} className="px-5 py-2.5 rounded-full border border-[#2A3A54] text-xs font-extrabold text-[#CBD5E1]">Cancelar</button>
-              <button type="button" disabled={guardandoEdicion || !editTitulo.trim()} onClick={async () => {
+              <button type="button" disabled={guardandoEdicion || editTitulo.trim().length < 10 || editDesc.trim().length < 20 || soloLectura} onClick={async () => {
                 setGuardandoEdicion(true);
                 try {
                   let nuevaUrl = videoAEditar.miniatura_url || null;
@@ -899,7 +899,7 @@ onToggleFan,
                     if (res.ok) { const j = await res.json(); if (j.url) nuevaUrl = j.url; }
                   }
                   await new Promise((r) => setTimeout(r, 2200));
-                  const { error } = await supabase.from("videos").update({ titulo: editTitulo.trim(), descripcion: editDesc.trim(), etiquetas: editEsencia, miniatura_url: nuevaUrl }).eq("id", videoAEditar.id);
+                  const { error } = await supabase.from("videos").update({ titulo: editTitulo.trim(), descripcion: editDesc.trim(), etiquetas: editEsencia, miniatura_url: nuevaUrl }).eq("id", videoAEditar.id).eq("creador", perfil.username);
                   if (error) { alert("No se pudo actualizar: " + error.message); return; }
                   setEdicionExitosa(true); onRecargar();
                   setTimeout(() => { setVideoAEditar(null); setEdicionExitosa(false); }, 1100);
@@ -1291,6 +1291,7 @@ export function ModalCompartir({
     </div>
   );
 }
+
 
 
 

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 import React, { useState, useEffect, useRef } from "react";
 import { Bell, UserPlus, PlayCircle, CheckCheck } from "lucide-react";
 import { notificarEventoEnTelefono } from "./notificacionesNativas";
@@ -100,6 +100,15 @@ export function CampanaNotificaciones({
       }
 
       videos.slice(0, 20).forEach((v) => {
+        const mR2 = (v.etiquetas || "").match(/\|NOTIF2:([^\s|]+)/);
+        const mR1 = (v.etiquetas || "").match(/\|NOTIF1:([^\s|]+)/);
+        if (mR2) {
+          const idR2 = `rec2_${v.id}`;
+          listaGenerada.push({ id: idR2, tipo: "nuevo_video", titulo: `🔥 Recomendado por RUTF: @${v.creador}`, mensaje: v.titulo, videoId: v.id, leida: Boolean(leidasGuardadas[idR2]), fecha: "Destacado" });
+        } else if (mR1) {
+          const idR1 = `rec1_${v.id}`;
+          listaGenerada.push({ id: idR1, tipo: "nuevo_video", titulo: `🔥 Recomendado por RUTF: @${v.creador}`, mensaje: v.titulo, videoId: v.id, leida: Boolean(leidasGuardadas[idR1]), fecha: "Destacado" });
+        }
         const estaSuscrito = suscritos[v.creador];
         const alertasActivas = notifCreador[v.creador] !== "ninguna";
         const noEsPropio = v.creador.toLowerCase() !== usuario.username.toLowerCase();
@@ -140,7 +149,7 @@ export function CampanaNotificaciones({
       if (noLeidas > ultimoTotalRef.current) {
         reproducirSonidoRUTF();
         const primeraNueva = listaGenerada.find((n) => !n.leida);
-        if (primeraNueva && ultimoTotalRef.current > 0) {
+        if (primeraNueva) {
           notificarEventoEnTelefono(
             primeraNueva.titulo,
             primeraNueva.mensaje,
@@ -265,3 +274,4 @@ export function CampanaNotificaciones({
     </div>
   );
 }
+

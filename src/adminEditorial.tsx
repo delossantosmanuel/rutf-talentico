@@ -63,40 +63,18 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
     const { error } = await supabase.from("videos").update({ etiquetas: nuevasEtiquetas }).eq("id", v.id);
     if (!error) {
       setEstadoMsg(horas > 0 ? `✓ Impulso editorial activado por ${horas}h para "${v.titulo}"` : `✓ Impulso retirado de "${v.titulo}"`);
-      cargarTodo(false, busqueda);
+      setVideos((prev) => prev.map((x) => x.id === v.id ? { ...x, etiquetas: nuevasEtiquetas } : x));
     }
   };
 
-  const notificarComunidadDoble = async (v: any) => {
-    const rondaActual = rondasPorVideo[v.id] || 0;
-    if (enviandoId || rondaActual >= 2) return;
-    const siguienteRonda = rondaActual + 1;
-    setEnviandoId(v.id); setEstadoMsg(null);
-    try {
-      const marca = `[RT-${v.id}-R${siguienteRonda}]`;
-      const [{ data: perfiles }, { data: yaNotificados }] = await Promise.all([
-        supabase.from("perfiles").select("username"),
-        supabase.from("notificaciones").select("destinatario_username").ilike("mensaje", `%${marca}%`)
-      ]);
-      const enviadosSet = new Set((yaNotificados || []).map((n: any) => (n.destinatario_username || "").toLowerCase()));
-      const pendientes = (perfiles || []).map((p: any) => p.username).filter((u: string) => u && !enviadosSet.has(u.toLowerCase()));
-      const mensaje = `🔥 Talento recomendado en RUTF Talentico: "${v.titulo}" de @${v.creador} ${marca}`;
-      for (let i = 0; i < pendientes.length; i += 250) {
-        const lote = pendientes.slice(i, i + 250).map((dest: string) => ({ destinatario_username: dest, actor_username: v.creador || "RUTFTalentico", tipo: "recomendado", mensaje }));
-        await supabase.from("notificaciones").insert(lote);
-      }
-      await notificarEventoEnTelefono(`🔥 Talento recomendado: @${v.creador}`, v.titulo, v.id);
-      setRondasPorVideo((prev) => ({ ...prev, [v.id]: siguienteRonda }));
-      setEstadoMsg(`✓ Envío ${siguienteRonda}/2 completado (campanita + alerta en teléfono) para "${v.titulo}".`);
-    } finally { setEnviandoId(null); }
-  };
+  const notificarComunidadDoble = async (v: any) => { const rondaActual = rondasPorVideo[v.id] || 0; if (enviandoId || rondaActual >= 2) return; const sig = rondaActual + 1; setEnviandoId(v.id); try { const limpia = (v.etiquetas || "").replace(new RegExp(`\\s*\\|NOTIF${sig}:[^|]+`, "g"), "").trim(); const nuevas = `${limpia} |NOTIF${sig}:${new Date().toISOString()}`.trim(); const { error } = await supabase.from("videos").update({ etiquetas: nuevas }).eq("id", v.id); if (!error) { setVideos((prev) => prev.map((x) => x.id === v.id ? { ...x, etiquetas: nuevas } : x)); setRondasPorVideo((prev) => ({ ...prev, [v.id]: sig })); await notificarEventoEnTelefono(`🔥 Recomendado por RUTF: @${v.creador}`, v.titulo, v.id); setEstadoMsg(`✓ Notificación ${sig}/2 enviada a todos los teléfonos y campanitas para "${v.titulo}".`); } } finally { setEnviandoId(null); } };
 
   return (
     <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-5 text-[#F8FAFC]">
       <div className="flex items-center justify-between gap-3 bg-[#0F172A] border border-amber-400/40 rounded-2xl p-4">
         <div className="flex items-center gap-3">
           <button type="button" onClick={onVolver} className="p-2 rounded-full bg-[#1E293B] hover:bg-[#2563EB]"><ArrowLeft className="w-4 h-4" /></button>
-          <div><span className="text-[10px] font-black uppercase tracking-wider text-amber-400">Consola Privada del Fundador</span><h2 className="text-base sm:text-lg font-black">Impulso Editorial y Difusión ({videos.length})</h2></div>
+          <div><span className="text-[10px] font-black uppercase tracking-wider text-amber-400">Consola Privada del Fundador</span><h2 className="text-base sm:text-lg font-black">Impulso Editorial y Difusión ({videos.length.toLocaleString()} videos)</h2></div>
         </div>
         <button type="button" disabled={actualizandoLento} onClick={() => cargarTodo(true, busqueda)} className="px-3.5 py-2 rounded-full bg-[#1E293B] hover:bg-[#2563EB] text-xs font-black text-[#38BDF8] flex items-center gap-1.5">
           <RefreshCw className={`w-3.5 h-3.5 ${actualizandoLento ? "animate-spin" : ""}`} /><span>{actualizandoLento ? "Sincronizando (6s)..." : "Actualizar"}</span>
@@ -117,7 +95,7 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
         <div className="space-y-3">
           {listaFiltrada.map((v) => {
             const mImp = (v.etiquetas || "").match(/\|IMPULSO:([^\s|]+)/);
-            const activo = mImp && new Date(mImp).getTime() > Date.now();
+            const activo = mImp && new Date(mImp.at(1) || "").getTime() > Date.now();
             const rondas = rondasPorVideo[v.id] || 0;
             return (
               <div key={v.id} className={`p-3.5 rounded-2xl border bg-[#162032] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${activo ? "border-amber-400/70" : "border-[#2A3A54]"}`}>
@@ -142,3 +120,5 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
     </div>
   );
 }
+
+

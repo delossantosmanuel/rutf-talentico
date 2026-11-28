@@ -1345,7 +1345,30 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
 
               {(videoActivo.descripcion || videoActivo.hashtags) && (
                 <div className="bg-[#0B1120] rounded-2xl p-4 space-y-2 text-xs">
-                  {videoActivo.descripcion && <p className="text-[#CBD5E1] whitespace-pre-line leading-relaxed">{videoActivo.descripcion}</p>}
+                  {videoActivo.descripcion && (
+                    <details key={videoActivo.id} className="group rounded-2xl border border-[#38BDF8]/30 bg-gradient-to-r from-[#0F172A] via-[#162032] to-[#0F172A] p-3 transition-all open:border-[#FF6B00]/50">
+                      <summary className="list-none cursor-pointer flex items-center justify-between gap-2 select-none">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="relative flex shrink-0 items-center justify-center">
+                            <span className="animate-ping absolute inline-flex h-5 w-5 rounded-full bg-[#38BDF8] opacity-30"></span>
+                            <img src="/icon.png" alt="RT" className="relative w-5 h-5 rounded-full ring-1 ring-[#38BDF8]" />
+                          </span>
+                          <svg className="w-4 h-4 shrink-0 text-[#FF6B00]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+                          <div className="min-w-0">
+                            <span className="block text-[11px] font-black text-[#F8FAFC] tracking-wide">Ficha del Talento <span className="text-[#38BDF8] group-open:hidden">• Leer historia completa ▾</span><span className="text-[#FF6B00] hidden group-open:inline">• Ocultar historia ▴</span></span>
+                            <span className="block text-[11px] text-[#94A3B8] truncate group-open:hidden">{videoActivo.descripcion}</span>
+                          </div>
+                        </div>
+                        <span className="shrink-0 px-2.5 py-1 rounded-full bg-[#2563EB]/20 border border-[#38BDF8]/40 text-[10px] font-extrabold text-[#38BDF8] group-open:bg-[#FF6B00]/20 group-open:border-[#FF6B00]/40 group-open:text-[#FF6B00]">
+                          <span className="group-open:hidden">Abrir</span>
+                          <span className="hidden group-open:inline">Cerrar</span>
+                        </span>
+                      </summary>
+                      <div className="mt-3 pt-3 border-t border-[#2A3A54] max-h-56 overflow-y-auto pr-1">
+                        <p className="text-[#E2E8F0] text-xs whitespace-pre-line leading-relaxed">{videoActivo.descripcion}</p>
+                      </div>
+                    </details>
+                  )}
                   {videoActivo.hashtags && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {videoActivo.hashtags.split(" ").map((tag, i) => (
@@ -2011,6 +2034,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const m = messagingRT();
-    const sb = createClient("", "");
+    const sb = createClient('', '');
         if (body.accion === "registrar" && body.token) {
       const tok = String(body.token);
       await m.subscribeToTopic(tok, "rutf_comunidad").catch(() => {});
@@ -55,4 +55,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: e?.message || "Error push" }, { status: 500 });
   }
 }
+
 

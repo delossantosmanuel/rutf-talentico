@@ -667,11 +667,7 @@ const [menuCuenta, setMenuCuenta] = useState(false);
     if (data) setComentarios(data);
   };
 
-  const abrirVideo = (v: Video) => {
-    setVideoActivo(v);
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
-    cargarComentarios(v.id);
-  };
+  const abrirVideo = (v: Video) => { setVideoActivo(null); setTimeout(() => { setVideoActivo(v); cargarComentarios(v.id); if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" }); }, 20); };
 
       const registrarVistaCalificada = async (v: Video, segundosVistos: number) => {
     if (segundosVistos >= 6 && !vistaContadaRef.current[v.id]) {
@@ -2019,6 +2015,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

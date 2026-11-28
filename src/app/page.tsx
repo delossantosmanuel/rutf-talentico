@@ -234,7 +234,7 @@ const ejecutarBusqueda = (e?: React.FormEvent) => {
   }, [videoActivo]);
 
     const apoyarCreadorConAnuncio = async (v: Video) => {
-    if (apoyandoVideo) return;
+    if (apoyandoVideo) return; if (typeof window !== "undefined" && !(window as any).Capacitor?.isNativePlatform?.()) { window.open("https://google.com", "_blank", "noopener,noreferrer"); return; }
     setApoyandoVideo(true);
     try {
 
@@ -1380,7 +1380,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
               )}
 
               <div className="pt-2 space-y-4">
-                <h3 className="font-extrabold text-sm flex items-center gap-1.5 text-slate-800"><MessageSquare className="w-4 h-4 text-blue-600" /> Comentarios ({comentarios.length})</h3>
+                <h3 className="font-extrabold text-sm flex items-center gap-2 text-[#F8FAFC]"><MessageSquare className="w-4 h-4 text-[#38BDF8]" /><span>Comentarios</span><span className="px-2.5 py-0.5 rounded-full bg-[#2563EB]/25 border border-[#38BDF8]/40 text-xs font-black text-[#38BDF8]">{comentarios.length.toLocaleString()}</span></h3>
                 <form onSubmit={enviarComentario} className="flex flex-col sm:flex-row gap-2">
                   <input required value={nuevoCom} onChange={(e) => setNuevoCom(e.target.value)} placeholder={usuario ? `Comentar como ${usuario.username}...` : "Inicia sesión para comentar..."} className="flex-1 border border-[#2A3A54] rounded-xl px-3.5 py-2 text-xs" />
                   <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"><Send className="w-3.5 h-3.5" /> {usuario ? "Comentar" : "Entrar para comentar"}</button>
@@ -1394,7 +1394,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                  return (
                    <div key={c.id} className="bg-[#0B1120] border border-slate-100 rounded-xl p-3 text-xs space-y-2">
                      <div className="flex justify-between items-center">
-                       <span className="font-bold text-blue-600">{c.usuario}</span>
+                       {renderCreador(c.usuario)}
                        <span className="text-[10px] text-[#94A3B8]">{new Date(c.creado_en).toLocaleDateString()}</span>
                      </div>
                      <p className="text-[#CBD5E1] leading-relaxed">{c.texto}</p>
@@ -2034,6 +2034,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

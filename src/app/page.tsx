@@ -1538,7 +1538,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                         />
                       )}
                       {videoAutoplayId === v.id && (<>
-                            <div className="pointer-events-none absolute inset-0 z-20 rounded-[22px] border-2 border-[#38BDF8] shadow-[inset_0_0_28px_rgba(56,189,248,0.65),0_0_24px_rgba(255,107,0,0.45)] animate-[ping_0.75s_cubic-bezier(0,0,0.2,1)_1_forwards]" />
+                            <div className="pointer-events-none absolute inset-0 z-20 rounded-[22px] border-2 border-[#38BDF8] shadow-[inset_0_0_28px_rgba(56,189,248,0.65),0_0_24px_rgba(255,107,0,0.45)] [animation:flashCamara_0.85s_ease-out_1_forwards]" />
                         <div className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0B1120]/85 backdrop-blur-md border border-[#FF6B00]/50 text-[#F8FAFC] text-[10px] font-black tracking-wide shadow-md">
                           <span className="w-2 h-2 rounded-full bg-[#FF6B00] animate-ping" />
                           <span>En escena</span>
@@ -2016,6 +2016,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

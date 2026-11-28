@@ -19,10 +19,13 @@ export async function POST(req: Request) {
     const body = await req.json();
     const m = messagingRT();
     const sb = createClient("", "");
-    if (body.accion === "registrar" && body.token) {
+        if (body.accion === "registrar" && body.token) {
       const tok = String(body.token);
-      await m.subscribeToTopic(tok, "rutf_comunidad");
-      await sb.from("notificaciones").upsert({ id: "tok_" + tok.slice(0, 24), destinatario_username: "__PUSH_TOKEN__", actor_username: "FCM", tipo: "token", mensaje: tok }, { onConflict: "id" });
+      await m.subscribeToTopic(tok, "rutf_comunidad").catch(() => {});
+      const { data: ex } = await sb.from("notificaciones").select("id").eq("tipo", "token").eq("mensaje", tok).limit(1);
+      if (!ex || ex.length === 0) {
+        await sb.from("notificaciones").insert({ destinatario_username: "__PUSH_TOKEN__", actor_username: "FCM", tipo: "token", mensaje: tok });
+      }
       return NextResponse.json({ ok: true });
     }
     if (body.accion === "difundir") {
@@ -52,3 +55,4 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: e?.message || "Error push" }, { status: 500 });
   }
 }
+

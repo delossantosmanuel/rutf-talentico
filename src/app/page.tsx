@@ -181,34 +181,29 @@ const ejecutarBusqueda = (e?: React.FormEvent) => {
   const [videoAutoplayId, setVideoAutoplayId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (tab !== "inicio" || videoActivo) {
-      setVideoAutoplayId(null);
-      return;
-    }
-    let temporizador: ReturnType<typeof setTimeout> | null = null;
-    const tarjetas = document.querySelectorAll("[data-video-largo-id]");
-    const obs = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting && e.intersectionRatio >= 0.35)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (temporizador) clearTimeout(temporizador);
-        if (visible) {
-          const id = visible.target.getAttribute("data-video-largo-id");
-          temporizador = setTimeout(() => {
-            setVideoAutoplayId(id);
-          }, 350);
-        } else {
-          setVideoAutoplayId(null);
+    if (tab !== "inicio" || videoActivo) { setVideoAutoplayId(null); return; }
+    let t: ReturnType<typeof setTimeout> | null = null;
+    const elegirCentral = () => {
+      if (t) clearTimeout(t);
+      t = setTimeout(() => {
+        const tarjetas = Array.from(document.querySelectorAll("[data-video-largo-id]"));
+        const centroPantalla = window.innerHeight / 2;
+        let mejorId: string | null = null;
+        let menorDist = Infinity;
+        for (const el of tarjetas) {
+          const r = el.getBoundingClientRect();
+          if (r.bottom > 110 && r.top < window.innerHeight - 90) {
+            const dist = Math.abs((r.top + r.height / 2) - centroPantalla);
+            if (dist < menorDist) { menorDist = dist; mejorId = el.getAttribute("data-video-largo-id"); }
+          }
         }
-      },
-      { threshold: [0.3, 0.65, 0.9] }
-    );
-    tarjetas.forEach((el) => obs.observe(el));
-    return () => {
-      if (temporizador) clearTimeout(temporizador);
-      obs.disconnect();
+        setVideoAutoplayId(mejorId);
+      }, 220);
     };
+    elegirCentral();
+    window.addEventListener("scroll", elegirCentral, { passive: true });
+    window.addEventListener("resize", elegirCentral, { passive: true });
+    return () => { if (t) clearTimeout(t); window.removeEventListener("scroll", elegirCentral); window.removeEventListener("resize", elegirCentral); };
   }, [tab, videoActivo, lista, busqueda]);
 
   useEffect(() => {
@@ -2016,6 +2011,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

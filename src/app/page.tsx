@@ -1379,8 +1379,8 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                 </div>
               )}
 
-              <div className="pt-2 space-y-4">
-                <h3 className="font-extrabold text-sm flex items-center gap-2 text-[#F8FAFC]"><MessageSquare className="w-4 h-4 text-[#38BDF8]" /><span>Comentarios</span><span className="px-2.5 py-0.5 rounded-full bg-[#2563EB]/25 border border-[#38BDF8]/40 text-xs font-black text-[#38BDF8]">{comentarios.length.toLocaleString()}</span></h3>
+              <div className="mt-3 p-4 rounded-2xl bg-gradient-to-b from-[#0F172A] to-[#162032] border border-[#38BDF8]/30 shadow-inner space-y-4">
+                <h3 className="font-extrabold text-sm flex items-center gap-2 text-[#F8FAFC]"><img src="/icon.png" alt="RT" className="w-5 h-5 rounded-full ring-1 ring-[#FF6B00]" /><span>Tribuna del Talento</span><span className="px-2.5 py-0.5 rounded-full bg-[#2563EB]/25 border border-[#38BDF8]/40 text-xs font-black text-[#38BDF8]">{comentarios.length.toLocaleString()}</span></h3>
                 <form onSubmit={enviarComentario} className="flex flex-col sm:flex-row gap-2">
                   <input required value={nuevoCom} onChange={(e) => setNuevoCom(e.target.value)} placeholder={usuario ? `Comentar como ${usuario.username}...` : "Inicia sesión para comentar..."} className="flex-1 border border-[#2A3A54] rounded-xl px-3.5 py-2 text-xs" />
                   <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"><Send className="w-3.5 h-3.5" /> {usuario ? "Comentar" : "Entrar para comentar"}</button>
@@ -2034,6 +2034,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

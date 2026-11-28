@@ -47,6 +47,8 @@ type VideoCanal = {
   titulo: string;
   video_url: string;
   miniatura_url?: string | null;
+  descripcion?: string | null;
+  etiquetas?: string | null;
   tipo?: string;
   vistas?: number;
   likes?: number;
@@ -158,6 +160,19 @@ onToggleFan,
     const [menuVideoId, setMenuVideoId] = useState<string | null>(null);
   const [videoAEliminar, setVideoAEliminar] = useState<VideoCanal | null>(null);
   const [eliminandoVideo, setEliminandoVideo] = useState(false);
+  const [videoAEditar, setVideoAEditar] = useState<VideoCanal | null>(null);
+  const [editTitulo, setEditTitulo] = useState("");
+  const [editDesc, setEditDesc] = useState("");
+  const [editEsencia, setEditEsencia] = useState("Mente e Innovación");
+  const [editMiniaturaFile, setEditMiniaturaFile] = useState<File | null>(null);
+  const [editMiniaturaPreview, setEditMiniaturaPreview] = useState<string | null>(null);
+  const [guardandoEdicion, setGuardandoEdicion] = useState(false);
+  const [edicionExitosa, setEdicionExitosa] = useState(false);
+  const abrirEstudioEdicion = (v: VideoCanal) => {
+    setVideoAEditar(v); setEditTitulo(v.titulo || ""); setEditDesc(v.descripcion || "");
+    setEditEsencia(v.etiquetas || "Mente e Innovación"); setEditMiniaturaFile(null);
+    setEditMiniaturaPreview(v.miniatura_url || null); setEdicionExitosa(false);
+  };
 
   const [bannerPendiente, setBannerPendiente] = useState<{ archivo: File; preview: string } | null>(null);
   const [vistaDispositivo, setVistaDispositivo] = useState<"tv" | "pc" | "movil">("movil");
@@ -820,7 +835,82 @@ onToggleFan,
         </div>
       )}
 
-            {videoAEliminar && (
+            {videoAEditar && (
+        <div onClick={() => !guardandoEdicion && setVideoAEditar(null)} className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl bg-[#0F172A] border border-[#38BDF8]/40 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 text-[#F8FAFC]">
+            <div className="flex items-center justify-between border-b border-[#1E293B] pb-4">
+              <div className="flex items-center gap-3">
+                <img src="/icon.png" alt="RT" className="w-10 h-10 rounded-full ring-2 ring-[#FF6B00]" />
+                <div>
+                  <h3 className="text-lg font-black text-[#F8FAFC]">Estudio de Edición RUTF Talentico</h3>
+                  <p className="text-xs text-[#38BDF8] font-bold">Actualización instantánea en toda la plataforma</p>
+                </div>
+              </div>
+              <button type="button" disabled={guardandoEdicion} onClick={() => setVideoAEditar(null)} className="w-9 h-9 rounded-full bg-[#1E293B] hover:bg-red-600 text-white font-black text-sm">✕</button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center bg-[#162032] p-4 rounded-2xl border border-[#2A3A54]">
+              <div className="aspect-video rounded-xl overflow-hidden bg-[#0B1120] border border-[#2A3A54]">
+                {editMiniaturaPreview ? <img src={editMiniaturaPreview} alt="Portada" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-xs text-[#94A3B8]">Sin portada</div>}
+              </div>
+              <div className="space-y-2">
+                <p className="text-xs font-extrabold text-[#CBD5E1]">Portada del Escenario</p>
+                <p className="text-[11px] text-[#94A3B8]">Sube una nueva imagen para actualizar la vista previa al instante.</p>
+                <label className="inline-block cursor-pointer bg-[#2563EB] hover:bg-blue-500 text-white text-xs font-black px-4 py-2 rounded-full transition">
+                  Cambiar Portada
+                  <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.item(0); if (f) { setEditMiniaturaFile(f); setEditMiniaturaPreview(URL.createObjectURL(f)); } }} />
+                </label>
+              </div>
+            </div>
+            <div className="space-y-3">
+              <div>
+                <div className="flex justify-between text-xs font-extrabold mb-1"><span>Título del video</span><span className="text-[#38BDF8]">{editTitulo.length}/100</span></div>
+                <input type="text" maxLength={100} value={editTitulo} onChange={(e) => setEditTitulo(e.target.value)} className="w-full bg-[#162032] border border-[#2A3A54] focus:border-[#38BDF8] rounded-xl px-4 py-2.5 text-sm font-bold text-[#F8FAFC] outline-none" />
+              </div>
+              <div>
+                <label className="block text-xs font-extrabold mb-1">Esencia Creativa</label>
+                <div className="flex flex-wrap gap-1.5">
+                  {["Ritmo y Voz","Arte Visual","Escena y Humor","Acción y Deporte","Mente e Innovación","Mundo y Vida"].map((es) => (
+                    <button key={es} type="button" onClick={() => setEditEsencia(es)} className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold border transition ${editEsencia === es ? "bg-gradient-to-r from-[#2563EB] to-[#FF6B00] border-transparent text-white" : "bg-[#162032] border-[#2A3A54] text-[#CBD5E1]"}`}>{es}</button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-extrabold mb-1">Descripción oficial</label>
+                <textarea rows={3} value={editDesc} onChange={(e) => setEditDesc(e.target.value)} className="w-full bg-[#162032] border border-[#2A3A54] focus:border-[#38BDF8] rounded-xl px-4 py-2.5 text-xs font-medium text-[#F8FAFC] outline-none" />
+              </div>
+            </div>
+            {guardandoEdicion && (
+              <div className="bg-[#162032] border border-[#38BDF8]/40 rounded-2xl p-3 space-y-2">
+                <div className="flex justify-between text-xs font-extrabold text-[#38BDF8]"><span>Sincronizando cambios en RUTF Talentico...</span><span>100%</span></div>
+                <div className="h-2 bg-[#0B1120] rounded-full overflow-hidden"><div className="h-full w-full bg-gradient-to-r from-[#2563EB] to-[#FF6B00] animate-pulse" /></div>
+              </div>
+            )}
+            {edicionExitosa && <div className="bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-black px-4 py-2.5 rounded-xl text-center">✓ ¡Cambios publicados en tiempo real en toda la plataforma!</div>}
+            <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#1E293B]">
+              <button type="button" disabled={guardandoEdicion} onClick={() => setVideoAEditar(null)} className="px-5 py-2.5 rounded-full border border-[#2A3A54] text-xs font-extrabold text-[#CBD5E1]">Cancelar</button>
+              <button type="button" disabled={guardandoEdicion || !editTitulo.trim()} onClick={async () => {
+                setGuardandoEdicion(true);
+                try {
+                  let nuevaUrl = videoAEditar.miniatura_url || null;
+                  if (editMiniaturaFile) {
+                    const fd = new FormData(); fd.append("file", editMiniaturaFile); fd.append("carpeta", "miniaturas");
+                    const res = await fetch("/api/subir", { method: "POST", body: fd });
+                    if (res.ok) { const j = await res.json(); if (j.url) nuevaUrl = j.url; }
+                  }
+                  await new Promise((r) => setTimeout(r, 2200));
+                  const { error } = await supabase.from("videos").update({ titulo: editTitulo.trim(), descripcion: editDesc.trim(), etiquetas: editEsencia, miniatura_url: nuevaUrl }).eq("id", videoAEditar.id);
+                  if (error) { alert("No se pudo actualizar: " + error.message); return; }
+                  setEdicionExitosa(true); onRecargar();
+                  setTimeout(() => { setVideoAEditar(null); setEdicionExitosa(false); }, 1100);
+                } finally { setGuardandoEdicion(false); }
+              }} className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#FF6B00] text-white text-xs font-black shadow-lg">
+                {guardandoEdicion ? "Guardando en vivo..." : "Guardar y Publicar en Tiempo Real"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {videoAEliminar && (
         <div
           onClick={() => !eliminandoVideo && setVideoAEliminar(null)}
           className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4"
@@ -1200,6 +1290,8 @@ export function ModalCompartir({
     </div>
   );
 }
+
+
 
 
 

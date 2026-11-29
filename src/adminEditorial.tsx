@@ -100,7 +100,7 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-24 aspect-video rounded-xl overflow-hidden bg-[#0B1120] shrink-0">{v.miniatura_url ? <img src={v.miniatura_url} alt={v.titulo} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-[10px] text-[#94A3B8]">{(v.tipo === "short" || v.tipo === "vertical") ? "9:16" : "16:9"}</div>}</div>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5"><span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#2563EB]/25 text-[#38BDF8]">{(v.tipo === "short" || v.tipo === "vertical") ? "Vertical" : "Escenario"}</span>{activo && <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 flex items-center gap-1"><Flame className="w-3 h-3" /> En primera fila</span>}</div>
+                    <div className="flex items-center gap-1.5"><span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#2563EB]/25 text-[#38BDF8]">{(v.tipo === "short" || v.tipo === "vertical") ? "Vertical" : "Escenario"}</span>{activo ? <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 flex items-center gap-1"><Flame className="w-3 h-3" /> Impulso Fundador</span> : ((Date.now() - new Date(v.creado_en || 0).getTime()) < 10800000 ? <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300">🆕 Estreno en 1ra fila</span> : <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-sky-400/15 text-sky-300">🔄 En rotación viva (4h)</span>)}</div>
                     <p className="font-extrabold text-xs sm:text-sm truncate mt-1">{v.titulo}</p><p className="text-[11px] text-[#94A3B8]">@{v.creador} • {v.vistas || 0} vistas • {v.likes || 0} likes</p>
                   </div>
                 </div>
@@ -118,6 +118,7 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
     </div>
   );
 }
+
 
 
 

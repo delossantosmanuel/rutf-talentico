@@ -747,7 +747,7 @@ const [menuCuenta, setMenuCuenta] = useState(false);
 
   const puntajeAlgoritmo = (v: Video) => {
     const horas = v.creado_en ? (Date.now() - new Date(v.creado_en).getTime()) / 3600000 : 72;
-    const mImp = (v.etiquetas || "").match(/\|IMPULSO:([^\s|]+)/); const impulsoEditorial = mImp && new Date(mImp.at(1) || "").getTime() > Date.now() ? 50000 : 0; const impulsoNuevo = (horas < 48 ? 25 : 0) + impulsoEditorial;
+    const mImp = (v.etiquetas || "").match(/\|IMPULSO:([^\s|]+)/); const impulsoEditorial = mImp && new Date(mImp.at(1) || "").getTime() > Date.now() ? 50000 : 0; const impulsoEstreno = horas < 3 ? Math.max(1000, Math.round((3 - horas) * 2000)) : 0; const v4h = Math.floor(Date.now() / 14400000); const hRot = String(v.id || "").split("").reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, v4h % 997); const rotacionViva = (hRot + v4h * 173) % 450; const impulsoNuevo = impulsoEstreno + rotacionViva + impulsoEditorial;
     const fansCanal = conteoSeguidores[v.creador] || 0;
     return (v.vistas || 0) * 2 + (v.likes || 0) * 5 + fansCanal * 3 - (v.dislikes || 0) * 2 + impulsoNuevo;
   };
@@ -2034,6 +2034,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

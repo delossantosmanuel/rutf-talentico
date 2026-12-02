@@ -136,11 +136,24 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
               onClick={async () => {
                 const u = buscarCanalMod.replace(/^@/, "").trim();
                 if (!u) return;
-                setMsgMod("Eliminando canal @" + u + "...");
-                await supabase.from("videos").delete().eq("autor_username", u);
-                await supabase.from("comentarios").delete().eq("autor_username", u);
-                await supabase.from("perfiles").delete().eq("username", u);
-                setMsgMod("Canal @" + u + " y todo su contenido eliminados.");
+                setMsgMod("1/3 Buscando videos y archivos de @" + u + "...");
+                const { data: vids } = await supabase.from("videos").select("*").or(`autor.eq.${u},autor_username.eq.${u},usuario.eq.${u}`);
+                if (vids && vids.length > 0) {
+                  setMsgMod("2/3 Eliminando " + vids.length + " archivos del almacenamiento...");
+                  for (const item of vids) {
+                    const urls = [item.url, item.video_url, item.miniatura, item.thumbnail_url].filter(Boolean);
+                    for (const link of urls) {
+                      const m = String(link).match(/\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/);
+                      if (m) { try { await supabase.storage.from(m[1]).remove([decodeURIComponent(m[2])]); } catch {} }
+                    }
+                  }
+                }
+                setMsgMod("3/3 Borrando videos, comentarios y perfil de @" + u + "...");
+                await supabase.from("videos").delete().or(`autor.eq.${u},autor_username.eq.${u},usuario.eq.${u}`);
+                await supabase.from("comentarios").delete().or(`autor.eq.${u},autor_username.eq.${u},usuario.eq.${u}`);
+                await supabase.from("notificaciones").delete().or(`destinatario_username.eq.${u},actor_username.eq.${u}`);
+                await supabase.from("perfiles").delete().or(`username.eq.${u},usuario.eq.${u}`);
+                setMsgMod("Canal @" + u + " eliminado por completo del sistema y almacenamiento.");
                 setBuscarCanalMod("");
               }}
               className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer"
@@ -153,6 +166,7 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
 </div>
   );
 }
+
 
 
 

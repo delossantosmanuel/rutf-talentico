@@ -1,5 +1,7 @@
-"use client";
+﻿"use client";
 
+
+import { PanelAdminBonosConfig } from "./bonificacionesRutf";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { createClient } from "@supabase/supabase-js";
 
@@ -265,7 +267,7 @@ export default function PanelAdminPagos({ supabase: supabaseProp, usuario, onVol
 
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-black">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Panel Oficial de Pagos • RUTF Talentico</span>
+            <span>Panel Oficial de Pagos • RUTF Talentico</span></div></div><div className="max-w-4xl mx-auto px-4 pt-3"><PanelAdminBonosConfig supabase={supabase} /></div><div className="hidden"><div>
           </div>
 
           <button
@@ -478,3 +480,4 @@ export default function PanelAdminPagos({ supabase: supabaseProp, usuario, onVol
     </div>
   );
 }
+

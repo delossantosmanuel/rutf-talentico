@@ -2,6 +2,8 @@
 
 
 
+
+import { BloqueBonificacionesUsuario } from "./bonificacionesRutf";
 import { BotonSoporteOficial } from "./soporteOficial";
 import { ModalModeracionCanales } from "./moderacionCanales";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -329,7 +331,7 @@ export default function PanelMonetizacion({
           <span>Programa de Creadores RUTF Talentico</span>
         </div>
         <h2 className="text-lg sm:text-2xl font-black leading-snug">Monetiza tu talento original y genera ingresos reales</h2>
-        <p className="text-[11px] sm:text-sm text-blue-100/80 mt-1 leading-relaxed">Al completar los 3 requisitos del canal, activamos tus pagos directos por PayPal.</p>
+        <p className="text-[11px] sm:text-sm text-blue-100/80 mt-1 leading-relaxed">Completa los 3 requisitos y desbloquea un Bono de $10 USD + ganancias continuas por los anuncios en tus videos vía PayPal. ¿Aún no tienes 100 fans? Recibe $2 USD de bonificación al lograr tus primeras 1,000 vistas calificadas (+16s).</p>
       </div>
       {esAdminOficial && (
         <div className="bg-slate-950 text-white rounded-2xl p-3.5 flex items-center justify-between gap-2 shadow">
@@ -418,10 +420,10 @@ export default function PanelMonetizacion({
           <button type="submit" disabled={enviando} className="w-full py-2.5 rounded-full bg-[#16A34A] hover:bg-emerald-700 text-white text-xs font-black inline-flex items-center justify-center gap-2 shadow transition"><Send className="w-3.5 h-3.5" /><span>{enviando ? "Guardando..." : "Vincular PayPal y Activar Pagos"}</span></button>
         </form>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-2xs text-center space-y-2.5">
+        <BloqueBonificacionesUsuario supabase={supabase} usuario={usuario} vistasCalificadas={vistasCalificadas} cumpleRequisitos={cumpleRequisitos} esAdminOficial={esAdminOficial} /><div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-2xs text-center space-y-2.5">
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-500">
             <Clock className="w-3.5 h-3.5 text-amber-500" />
-            <span>{cumpleRequisitos ? "¡Felicidades! Cumples los 3 requisitos del Programa de Creadores" : "Completa los 3 requisitos para activar tus pagos"}</span>
+            <span>{cumpleRequisitos ? "¡Felicidades! Cumples los 3 requisitos del Programa de Creadores" : "Desbloquea tus bonos y ganancias por anuncios vía PayPal"}</span>
           </div>
           <div>
             <button
@@ -447,7 +449,7 @@ export default function PanelMonetizacion({
         <div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xs space-y-2.5">
           <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5"><HelpCircle className="w-4 h-4 text-blue-600" /><h3 className="text-sm sm:text-base font-black text-slate-900">Preguntas Frecuentes sobre Monetización y Pagos</h3></div><BotonSoporteOficial supabase={supabase} usuario={usuario} />
           <div className="divide-y divide-slate-100">
-            {PREGUNTAS_FRECUENTES.map((item, idx) => {
+            [...PREGUNTAS_FRECUENTES, { pregunta: "¿Cómo funcionan las bonificaciones y cómo se cumplen?", respuesta: "Puedes ganar de dos formas: 1) Bono Rápido: Si alcanzas 1,000 vistas calificadas (+16s) de usuarios reales en tus videos, recibes $2.00 USD directo a tu PayPal aunque aún no tengas los 100 fans. 2) Monetización Completa: Al completar los 3 requisitos del canal (100 fans reales, 1,000 vistas calificadas y 5 videos originales), recibes un bono de $10.00 USD y activas el reparto continuo (40% creador / 60% plataforma) de ingresos por los anuncios mostrados en tus videos." }, { pregunta: "¿Los bonos se vuelven a activar o cómo sigo ganando después?", respuesta: "Las bonificaciones de $2.00 USD y $10.00 USD son recompensas únicas de bienvenida al alcanzar tus primeras metas. Una vez que desbloqueas la monetización completa, tu canal queda activo de forma permanente para generar pagos mensuales continuos (mínimo $10.00 USD acumulados) basados en las vistas y los anuncios que generen tus videos cada mes." }].map((item, idx) => {
               const abierta = faqAbierta === idx;
               return (
                 <div key={idx} className="py-2.5 first:pt-1 last:pb-1">
@@ -467,6 +469,7 @@ export default function PanelMonetizacion({
 </div>
   );
 }
+
 
 
 

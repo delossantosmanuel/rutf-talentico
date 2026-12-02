@@ -19,28 +19,29 @@ export function ModalModeracionCanales({ abierto, onCerrar, supabase }: { abiert
   const [estado, setEstado] = useState("");
   const [reportes, setReportes] = useState<any[]>([]);
 
+  const norm = (s: any) => String(s || "").replace(/^@+/, "").trim();
+
   const buscar = async (q: string) => {
-    const limpio = q.replace(/^@/, "").trim();
+    const limpio = norm(q);
     const mapa = new Map<string, any>();
     try {
       let uq = supabase.from("usuarios_rutf").select("*").limit(100);
       if (limpio) uq = uq.or(`username.ilike.%${limpio}%,email.ilike.%${limpio}%`);
       const { data: users } = await uq;
       (users || []).forEach((u: any) => {
-        const name = String(u.username || "").trim();
-        if (name) mapa.set(name.toLowerCase(), { id: u.id, username: name, email: u.email || "", videos: 0 });
+        const name = norm(u.username);
+        if (!name || name.toLowerCase() === "rutf_admin" || u.es_admin) return;
+        mapa.set(name.toLowerCase(), { id: u.id, username: name, rawUser: String(u.username || name), email: u.email || "", videos: 0 });
       });
-      let vq = supabase.from("videos").select("id, autor").limit(200);
-      if (limpio) vq = vq.ilike("autor", `%${limpio}%`);
-      const { data: vids } = await vq;
-      (vids || []).forEach((v: any) => {
-        const name = String(v.autor || "").trim();
-        if (name) {
-          const prev = mapa.get(name.toLowerCase()) || { username: name, email: "", videos: 0 };
-          prev.videos += 1;
-          mapa.set(name.toLowerCase(), prev);
-        }
-      });
+
+      const listaKeys = Array.from(mapa.values()).flatMap((c) => [c.username, `@${c.username}`]);
+      if (listaKeys.length > 0) {
+        const { data: vids } = await supabase.from("videos").select("id, autor").in("autor", listaKeys);
+        (vids || []).forEach((v: any) => {
+          const k = norm(v.autor).toLowerCase();
+          if (mapa.has(k)) mapa.get(k).videos += 1;
+        });
+      }
     } catch {}
     setCanales(Array.from(mapa.values()));
   };
@@ -50,9 +51,10 @@ export function ModalModeracionCanales({ abierto, onCerrar, supabase }: { abiert
 
   const borrarCanal = async () => {
     if (!sel || !clausula) return;
-    const u = sel.username; setEliminando(true);
+    const u = norm(sel.username); setEliminando(true);
     setEstado(`1/3 Eliminando archivos de almacenamiento de @${u}...`);
-    const { data: vids } = await supabase.from("videos").select("*").ilike("autor", u);
+    const variantes = [u, `@${u}`];
+    const { data: vids } = await supabase.from("videos").select("*").in("autor", variantes);
     for (const item of (vids || [])) {
       for (const link of [item.url, item.video_url, item.miniatura, item.thumbnail_url].filter(Boolean)) {
         const m = String(link).match(/\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/);
@@ -61,14 +63,14 @@ export function ModalModeracionCanales({ abierto, onCerrar, supabase }: { abiert
     }
     setEstado(`2/3 Eliminando cuenta, videos e interacciones de @${u}...`);
     for (const [tbl, col] of [["videos","autor"],["comentarios","autor"],["reacciones_comentarios","username"],["apoyos_recompensados_rutf","username"],["votos_usuarios","username"],["solicitudes_monetizacion","username"],["usuarios_rutf","username"]]) {
-      try { await supabase.from(tbl).delete().ilike(col, u); } catch {}
+      try { await supabase.from(tbl).delete().in(col, variantes); } catch {}
     }
-    try { await supabase.from("suscripciones_usuarios").delete().or(`canal_username.ilike.${u},suscriptor_username.ilike.${u}`); } catch {}
-    try { await supabase.from("notificaciones_rutf").delete().or(`destinatario_username.ilike.${u},actor_username.ilike.${u}`); } catch {}
-    try { await supabase.from("notificaciones").delete().or(`destinatario_username.ilike.${u},actor_username.ilike.${u}`); } catch {}
+    try { await supabase.from("suscripciones_usuarios").delete().or(`canal_username.in.(${u},@${u}),suscriptor_username.in.(${u},@${u})`); } catch {}
+    try { await supabase.from("notificaciones_rutf").delete().or(`destinatario_username.in.(${u},@${u}),actor_username.in.(${u},@${u})`); } catch {}
+    try { await supabase.from("notificaciones").delete().or(`destinatario_username.in.(${u},@${u}),actor_username.in.(${u},@${u})`); } catch {}
     try { await supabase.from("notificaciones").insert({ destinatario_username: "rutf_admin", actor_username: "moderacion_oficial", tipo: "reporte", mensaje: `[ELIMINADO] @${u} | ${clausula} | ${nota}`, leida: true }); } catch {}
     if (sel.email) window.location.href = `mailto:${encodeURIComponent(sel.email)}?subject=${encodeURIComponent("Aviso Oficial RUTF Talentico — Eliminación de Canal")}&body=${encodeURIComponent(`Hola @${u},\n\nTe informamos que tu canal y cuenta en RUTF Talentico han sido eliminados permanentemente por incumplir nuestros Términos y Condiciones:\n\nMotivo: ${clausula}\n${nota ? `Detalle: ${nota}\n` : ""}\nAtentamente,\nTalento Soporte • RUTF Talentico`)}`;
-    setCanales((p) => p.filter((c) => c.username.toLowerCase() !== u.toLowerCase()));
+    setCanales((p) => p.filter((c) => norm(c.username).toLowerCase() !== u.toLowerCase()));
     setSel(null); setClausula(""); setNota(""); setEliminando(false);
     setEstado(`✓ Canal y cuenta @${u} eliminados por completo del sistema y almacenamiento.`);
   };
@@ -86,16 +88,16 @@ export function ModalModeracionCanales({ abierto, onCerrar, supabase }: { abiert
         {estado && <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex items-center gap-2 text-xs font-bold text-emerald-300">{eliminando ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}<span>{estado}</span></div>}
         {sel && (
           <div className="p-4 rounded-2xl bg-rose-950/35 border border-rose-500/40 space-y-3">
-            <div className="flex justify-between"><span className="text-sm font-black text-rose-200">Eliminar @{sel.username} {sel.email ? `(${sel.email})` : ""}</span><button onClick={() => setSel(null)} className="text-xs text-slate-400 cursor-pointer">Cerrar</button></div>
+            <div className="flex justify-between"><span className="text-sm font-black text-rose-200">Eliminar @{norm(sel.username)} {sel.email ? `(${sel.email})` : ""}</span><button onClick={() => setSel(null)} className="text-xs text-slate-400 cursor-pointer">Cerrar</button></div>
             <select value={clausula} onChange={(e) => setClausula(e.target.value)} className="w-full bg-[#0B1120] border border-amber-400/50 rounded-xl px-3 py-2 text-xs text-white"><option value="">-- Selecciona cláusula de Términos y Condiciones --</option>{CLAUSULAS.map((m) => <option key={m} value={m}>{m}</option>)}</select>
             <textarea rows={2} value={nota} onChange={(e) => setNota(e.target.value)} placeholder="Mensaje opcional para el correo del usuario..." className="w-full bg-[#0B1120] border border-slate-700 rounded-xl p-2.5 text-xs text-white outline-none" />
-            <button disabled={eliminando || !clausula} onClick={borrarCanal} className={`w-full py-2.5 rounded-xl text-xs font-black ${!clausula ? "bg-slate-800 text-slate-500 cursor-not-allowed" : "bg-rose-600 text-white cursor-pointer"}`}>{eliminando ? "Eliminando..." : !clausula ? "Selecciona una cláusula arriba para habilitar" : `Eliminar definitivamente @${sel.username} y enviar correo`}</button>
+            <button disabled={eliminando || !clausula} onClick={borrarCanal} className={`w-full py-2.5 rounded-xl text-xs font-black ${!clausula ? "bg-slate-800 text-slate-500 cursor-not-allowed" : "bg-rose-600 text-white cursor-pointer"}`}>{eliminando ? "Eliminando..." : !clausula ? "Selecciona una cláusula arriba para habilitar" : `Eliminar definitivamente @${norm(sel.username)} y enviar correo`}</button>
           </div>
         )}
         <div className="space-y-2 max-h-60 overflow-y-auto">
           {canales.map((c) => (
             <div key={c.username} className="flex items-center justify-between p-3 rounded-2xl bg-[#0B1120] border border-slate-800">
-              <div><div className="text-sm font-black">@{c.username}</div><div className="text-[11px] text-slate-400">{c.email || "Sin correo"} • {c.videos} videos</div></div>
+              <div><div className="text-sm font-black">@{norm(c.username)}</div><div className="text-[11px] text-slate-400">{c.email || "Sin correo"} • {c.videos} {c.videos === 1 ? "video" : "videos"}</div></div>
               <button onClick={() => { setSel(c); setClausula(""); }} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 text-xs font-black cursor-pointer"><Trash2 className="w-3.5 h-3.5" /><span>Seleccionar</span></button>
             </div>
           ))}

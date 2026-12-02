@@ -420,7 +420,7 @@ export default function PanelMonetizacion({
           <button type="submit" disabled={enviando} className="w-full py-2.5 rounded-full bg-[#16A34A] hover:bg-emerald-700 text-white text-xs font-black inline-flex items-center justify-center gap-2 shadow transition"><Send className="w-3.5 h-3.5" /><span>{enviando ? "Guardando..." : "Vincular PayPal y Activar Pagos"}</span></button>
         </form>
       ) : (
-        <BloqueBonificacionesUsuario supabase={supabase} usuario={usuario} vistasCalificadas={vistasCalificadas} cumpleRequisitos={cumpleRequisitos} esAdminOficial={esAdminOficial} /><div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-2xs text-center space-y-2.5">
+        <BloqueBonificacionesUsuario supabase={supabase} usuario={usuario} vistasCalificadas={vistasCalificadas} cumpleRequisitos={cumpleRequisitos} esAdminOficial={esAdminOficial} /><><div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-2xs text-center space-y-2.5">
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-500">
             <Clock className="w-3.5 h-3.5 text-amber-500" />
             <span>{cumpleRequisitos ? "¡Felicidades! Cumples los 3 requisitos del Programa de Creadores" : "Desbloquea tus bonos y ganancias por anuncios vía PayPal"}</span>
@@ -469,6 +469,7 @@ export default function PanelMonetizacion({
 </div>
   );
 }
+
 
 
 

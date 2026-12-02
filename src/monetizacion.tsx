@@ -1,5 +1,9 @@
 ﻿"use client";
 
+
+
+import { BotonSoporteOficial } from "./soporteOficial";
+import { ModalModeracionCanales } from "./moderacionCanales";
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   DollarSign,
@@ -85,7 +89,7 @@ export default function PanelMonetizacion({
   const [faqAbierta, setFaqAbierta] = useState<number | null>(0);
   const [mostrarFormularioPaypal, setMostrarFormularioPaypal] = useState(false);
     const [mostrarPanelAdmin, setMostrarPanelAdmin] = useState(false);
-  const [mostrarPanelEditorial, setMostrarPanelEditorial] = useState(false);
+  const [mostrarPanelEditorial, setMostrarPanelEditorial] = useState(false); const [mostrarModCanales, setMostrarModCanales] = useState(false);
   const esAdminOficial =
     Boolean(usuario?.email) &&
     usuario!.email.trim().toLowerCase() === CORREO_ADMIN_OFICIAL;
@@ -335,7 +339,7 @@ export default function PanelMonetizacion({
           </div>
           <button
             type="button"
-            onClick={() => setMostrarPanelEditorial(true)} className="px-3.5 py-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#FF6B00] text-white text-xs font-black shrink-0 transition">Impulsar Videos →</button><button type="button" onClick={() => setMostrarPanelAdmin(true)}
+            onClick={() => setMostrarPanelEditorial(true)} className="px-3.5 py-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#FF6B00] text-white text-xs font-black shrink-0 transition">Impulsar Videos →</button><button type="button" onClick={() => setMostrarModCanales(true)} className="px-3.5 py-2 rounded-full bg-gradient-to-r from-rose-600 to-amber-500 text-white text-xs font-black shrink-0 shadow-lg cursor-pointer">Moderación y Canales →</button><button type="button" onClick={() => setMostrarPanelAdmin(true)}
             className="px-3.5 py-2 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shrink-0 transition"
           >
             Revisar Solicitudes →
@@ -458,9 +462,13 @@ export default function PanelMonetizacion({
           </div>
         </div>
       </div>
-    </div>
+    
+<ModalModeracionCanales abierto={mostrarModCanales} onCerrar={() => setMostrarModCanales(false)} supabase={supabase} />
+</div>
   );
 }
+
+
 
 
 

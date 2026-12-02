@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect } from "react";
 import { Capacitor } from "@capacitor/core";
@@ -14,7 +14,7 @@ import {
 } from "@capacitor-community/admob";
 
 // CAMBIA A false JUSTO ANTES DE GENERAR EL PAQUETE FINAL PARA GOOGLE PLAY
-const MODO_PRUEBA = true;
+const MODO_PRUEBA = false;
 
 export const IDS_ADMOB = {
   banner: MODO_PRUEBA
@@ -156,3 +156,4 @@ export default function AdMobManager() {
 
   return null;
 }
+

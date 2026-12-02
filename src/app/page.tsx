@@ -1,4 +1,5 @@
-﻿"use client";
+﻿import { EscudoComunitario, obtenerBloqueados } from "../escudoComunitario";
+"use client";
 import { aplicarIdiomaPlataforma } from "../idiomas";
 import React, { useState, useEffect, useRef } from "react";
 import { createClient } from "@supabase/supabase-js";
@@ -1338,7 +1339,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                   <span>{apoyandoVideo ? "Cargando anuncio..." : "Apoyar Talentico"}</span>
                 </button>
 
-                  <button onClick={abrirSubir} className="flex items-center gap-1.5 bg-orange-50 text-orange-700 border border-orange-200 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer"><Scissors className="w-4 h-4" /> Recrear Vertical</button>
+                  <button onClick={abrirSubir} className="flex items-center gap-1.5 bg-orange-50 text-orange-700 border border-orange-200 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer"><Scissors className="w-4 h-4" /> Recrear Vertical</button><EscudoComunitario supabase={supabase} usuario={usuario} objetivoAutor={videoActivo.autor_username || videoActivo.username || ""} objetivoTitulo={videoActivo.titulo} objetivoId={String(videoActivo.id)} tipo="video" onBloqueoCambio={() => setVideoActivo(null)} />
                   <button onClick={() => setVideoActivo(null)} className="text-xs font-bold bg-[#0B1120] text-[#94A3B8] px-3 py-2 rounded-xl cursor-pointer">Cerrar</button>
                                   </div>
               </div>
@@ -1386,7 +1387,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                   <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"><Send className="w-3.5 h-3.5" /> {usuario ? "Comentar" : "Entrar para comentar"}</button>
                 </form>
                           <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
-             {comentarios.length === 0 ? (
+             {comentarios.filter((c: any) => !obtenerBloqueados().includes(String(c.autor_username || c.username || "").replace(/^@/, "").toLowerCase())).length === 0 ? (
                <p className="text-xs text-[#94A3B8]">Sé el primero en comentar este video.</p>
              ) : (
                comentarios.map((c) => {
@@ -1397,7 +1398,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                        {renderCreador(c.usuario)}
                        <span className="text-[10px] text-[#94A3B8]">{new Date(c.creado_en).toLocaleDateString()}</span>
                      </div>
-                     <p className="text-[#CBD5E1] leading-relaxed">{c.texto}</p>
+                     <p className="text-[#CBD5E1] leading-relaxed">{c.texto}</p><div className="mt-1"><EscudoComunitario supabase={supabase} usuario={usuario} objetivoAutor={c.autor_username || c.username || ""} objetivoTitulo={c.texto} objetivoId={String(c.id || c.texto)} tipo="comentario" compacto /></div>
 
                      <div className="flex items-center gap-2 pt-0.5">
                        <button
@@ -1883,7 +1884,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                           </form>
                         )}
 
-                        {comentarios.length === 0 ? (
+                        {comentarios.filter((c: any) => !obtenerBloqueados().includes(String(c.autor_username || c.username || "").replace(/^@/, "").toLowerCase())).length === 0 ? (
                           <p className="text-[11px] text-[#94A3B8] text-center py-2">Sé el primero en comentar este talento.</p>
                         ) : (
                           <div className="space-y-2">
@@ -1900,7 +1901,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                                     </div>
                                     <span className="text-[9px] text-[#94A3B8]">{new Date(c.creado_en).toLocaleDateString()}</span>
                                   </div>
-                                  <p className="text-xs text-slate-100">{c.texto}</p>
+                                  <p className="text-xs text-slate-100">{c.texto}</p><div className="mt-1"><EscudoComunitario supabase={supabase} usuario={usuario} objetivoAutor={c.autor_username || c.username || ""} objetivoTitulo={c.texto} objetivoId={String(c.id || c.texto)} tipo="comentario" compacto /></div>
                                   <div className="flex items-center gap-2 pt-0.5">
                                     <button
                                       type="button"
@@ -2034,6 +2035,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

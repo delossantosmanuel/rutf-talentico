@@ -445,7 +445,7 @@ export default function PanelMonetizacion({
 
       <div className="pt-1">
         <div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xs space-y-2.5">
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5"><HelpCircle className="w-4 h-4 text-blue-600" /><h3 className="text-sm sm:text-base font-black text-slate-900">Preguntas Frecuentes sobre Monetización y Pagos</h3></div>
+          <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5"><HelpCircle className="w-4 h-4 text-blue-600" /><h3 className="text-sm sm:text-base font-black text-slate-900">Preguntas Frecuentes sobre Monetización y Pagos</h3></div><BotonSoporteOficial supabase={supabase} usuario={usuario} />
           <div className="divide-y divide-slate-100">
             {PREGUNTAS_FRECUENTES.map((item, idx) => {
               const abierta = faqAbierta === idx;
@@ -467,6 +467,7 @@ export default function PanelMonetizacion({
 </div>
   );
 }
+
 
 
 

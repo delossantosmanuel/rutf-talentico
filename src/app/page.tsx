@@ -921,11 +921,11 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
 
             <div className="flex items-center justify-end gap-1.5 shrink-0">
               
-                       {tab !== "subir" && tab !== "monetizacion" && (
+                       {tab !== "subir" && (
                 <button
                   type="button"
                   onClick={abrirSubir}
-                  className="px-2.5 py-1 rounded-full bg-gradient-to-r from-[#2563EB] to-[#FF6B00] hover:opacity-95 text-white text-[10px] font-extrabold inline-flex items-center gap-1 shadow-xs"
+                  className={`px-2.5 py-1 rounded-full bg-gradient-to-r from-[#2563EB] to-[#FF6B00] hover:opacity-95 text-white text-[10px] font-extrabold ${tab === "monetizacion" ? "hidden md:inline-flex" : "inline-flex"} items-center gap-1 shadow-xs`}
                 >
                   <Video className="w-3.5 h-3.5" strokeWidth={2} />
                   <span>Subir</span>
@@ -2036,6 +2036,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

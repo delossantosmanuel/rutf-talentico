@@ -921,7 +921,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
 
             <div className="flex items-center justify-end gap-1.5 shrink-0">
               
-                       {tab !== "subir" && (
+                       {tab !== "subir" && tab !== "monetizacion" && (
                 <button
                   type="button"
                   onClick={abrirSubir}
@@ -2036,6 +2036,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

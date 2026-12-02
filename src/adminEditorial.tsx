@@ -11,7 +11,7 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
   const [videos, setVideos] = useState<any[]>([]);
   const [cargando, setCargando] = useState(true);
   const [actualizandoLento, setActualizandoLento] = useState(false);
-  const [busqueda, setBusqueda] = useState("");
+  const [busqueda, setBusqueda] = useState(""); const [buscarCanalMod, setBuscarCanalMod] = useState(""); const [reportes, setReportes] = useState<any[]>([]); const [msgMod, setMsgMod] = useState("");
   const [filtro, setFiltro] = useState<"recientes" | "rendimiento" | "largos" | "shorts">("recientes");
   const [enviandoId, setEnviandoId] = useState<string | null>(null);
   const [rondasPorVideo, setRondasPorVideo] = useState<Record<string, number>>({});
@@ -115,9 +115,45 @@ export default function PanelEditorialFundador({ supabase, usuario, onVolver }: 
           })}
         </div>
       )}
-    </div>
+            <div className="mt-4 p-4 rounded-2xl bg-[#0B1120] border border-rose-500/30 space-y-3">
+          <div className="text-xs font-black text-rose-300 uppercase tracking-wider">Moderacion de Canales y Reportes (Solo Fundador)</div>
+          {reportes.length > 0 && (
+            <div className="space-y-1.5 max-h-32 overflow-y-auto">
+              {reportes.map((r: any, idx: number) => (
+                <div key={r.id || idx} className="text-[11px] bg-rose-950/40 border border-rose-500/20 rounded-xl px-3 py-2 text-rose-100">{r.mensaje}</div>
+              ))}
+            </div>
+          )}
+          <div className="flex gap-2">
+            <input
+              value={buscarCanalMod}
+              onChange={(e) => setBuscarCanalMod(e.target.value)}
+              placeholder="Escribe @usuario del canal a eliminar..."
+              className="flex-1 bg-[#0F172A] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+            />
+            <button
+              type="button"
+              onClick={async () => {
+                const u = buscarCanalMod.replace(/^@/, "").trim();
+                if (!u) return;
+                setMsgMod("Eliminando canal @" + u + "...");
+                await supabase.from("videos").delete().eq("autor_username", u);
+                await supabase.from("comentarios").delete().eq("autor_username", u);
+                await supabase.from("perfiles").delete().eq("username", u);
+                setMsgMod("Canal @" + u + " y todo su contenido eliminados.");
+                setBuscarCanalMod("");
+              }}
+              className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer"
+            >
+              Eliminar canal
+            </button>
+          </div>
+          {msgMod && <div className="text-xs font-bold text-emerald-300">{msgMod}</div>}
+        </div>
+</div>
   );
 }
+
 
 
 

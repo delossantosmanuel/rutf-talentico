@@ -1,5 +1,6 @@
-﻿import { EscudoComunitario, obtenerBloqueados } from "../escudoComunitario";
-"use client";
+﻿"use client";
+
+import { EscudoComunitario, obtenerBloqueados } from "../escudoComunitario";
 import { aplicarIdiomaPlataforma } from "../idiomas";
 import React, { useState, useEffect, useRef } from "react";
 import { createClient } from "@supabase/supabase-js";
@@ -2035,6 +2036,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

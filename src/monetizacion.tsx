@@ -443,7 +443,7 @@ export default function PanelMonetizacion({
           </div>
           {avisoBloqueado && !cumpleRequisitos && <p className="text-[11px] font-bold text-rose-600">Aún debes completar los 3 requisitos (100 Fans, 1,000 vistas +16s y 5 videos originales).</p>}
         </div>
-      )}
+      </>)}
 
       <div className="pt-1">
         <div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xs space-y-2.5">
@@ -469,6 +469,7 @@ export default function PanelMonetizacion({
 </div>
   );
 }
+
 
 
 

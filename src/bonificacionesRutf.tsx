@@ -165,11 +165,11 @@ export function useConfigBonos(supabase: any) {
   const [rapido, setRapido] = useState(String(cfgActual.bonoRapido));
   const [completo, setCompleto] = useState(String(cfgActual.bonoCompleto));
   const [listaRestringidos, setListaRestringidos] = useState<string[]>(cfgActual.restringidos);
-  const [paisSeleccionado, setPaisSeleccionado] = useState("KP");
+  const paisesDisponibles = PAISES_ISO_CATALOGO.filter((p) => !listaRestringidos.includes(p.code)); const [paisSeleccionado, setPaisSeleccionado] = useState("DO");
   const [guardando, setGuardando] = useState(false);
   const [guardadoOk, setGuardadoOk] = useState(false);
   useEffect(() => { setRapido(String(cfgActual.bonoRapido)); setCompleto(String(cfgActual.bonoCompleto)); setListaRestringidos(cfgActual.restringidos); }, [cfgActual.bonoRapido, cfgActual.bonoCompleto, cfgActual.restringidos]);
-  const agregarPaisRestringido = (codigo: string) => { const clean = codigo.toUpperCase().trim(); if (!clean || listaRestringidos.includes(clean)) return; setListaRestringidos((prev) => [...prev, clean]); };
+  const agregarPaisRestringido = (codigo: string) => { const target = paisesDisponibles.some((p) => p.code === codigo) ? codigo : (paisesDisponibles[0]?.code || ""); if (!target || listaRestringidos.includes(target)) return; const sig = [...listaRestringidos, target]; setListaRestringidos(sig); const prox = PAISES_ISO_CATALOGO.find((p) => !sig.includes(p.code)); if (prox) setPaisSeleccionado(prox.code); };
   const quitarPaisRestringido = (codigo: string) => { setListaRestringidos((prev) => prev.filter((c) => c !== codigo)); };
   const guardar = async () => {
     setGuardando(true); setGuardadoOk(false);
@@ -178,7 +178,7 @@ export function useConfigBonos(supabase: any) {
       localStorage.setItem("rutf_cfg_bonos", JSON.stringify(nueva));
       await supabase.from("notificaciones").insert({ destinatario_username: "rutf_config_bonos", actor_username: "rutf_admin", tipo: "sistema", mensaje: JSON.stringify(nueva), leida: true });
       window.dispatchEvent(new Event("rutf-bonos-updated"));
-      setGuardadoOk(true); setTimeout(() => setGuardadoOk(false), 5000);
+      await new Promise((r) => setTimeout(r, 1100)); setGuardadoOk(true); setTimeout(() => setGuardadoOk(false), 5000);
     } finally { setGuardando(false); }
   };
   return (
@@ -193,7 +193,7 @@ export function useConfigBonos(supabase: any) {
         <div>
           <label className="text-[11px] font-bold text-slate-300 block mb-1">Agregar País Restringido (ISO-3166):</label>
           <div className="flex gap-1.5">
-            <select value={paisSeleccionado} onChange={(e) => setPaisSeleccionado(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">{PAISES_ISO_CATALOGO.map((p) => (<option key={p.code} value={p.code}>{p.flag} {p.name} ({p.code})</option>))}</select>
+            <select value={paisesDisponibles.some((p) => p.code === paisSeleccionado) ? paisSeleccionado : (paisesDisponibles[0]?.code || "")} onChange={(e) => setPaisSeleccionado(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">{paisesDisponibles.map((p) => (<option key={p.code} value={p.code}>{p.flag} {p.name} ({p.code})</option>))}</select>
             <button type="button" onClick={() => agregarPaisRestringido(paisSeleccionado)} className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-black text-amber-300 shrink-0 cursor-pointer">+ Agregar</button>
           </div>
         </div>
@@ -208,4 +208,5 @@ export function useConfigBonos(supabase: any) {
     </div>
   );
 }
+
 

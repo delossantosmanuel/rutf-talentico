@@ -449,7 +449,7 @@ export default function PanelMonetizacion({
         <div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xs space-y-2.5">
           <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5"><HelpCircle className="w-4 h-4 text-blue-600" /><h3 className="text-sm sm:text-base font-black text-slate-900">Preguntas Frecuentes sobre Monetización y Pagos</h3></div><BotonSoporteOficial supabase={supabase} usuario={usuario} />
           <div className="divide-y divide-slate-100">
-            [...PREGUNTAS_FRECUENTES, { pregunta: "¿Cómo funcionan las bonificaciones y cómo se cumplen?", respuesta: "Puedes ganar de dos formas: 1) Bono Rápido: Si alcanzas 1,000 vistas calificadas (+16s) de usuarios reales en tus videos, recibes $2.00 USD directo a tu PayPal aunque aún no tengas los 100 fans. 2) Monetización Completa: Al completar los 3 requisitos del canal (100 fans reales, 1,000 vistas calificadas y 5 videos originales), recibes un bono de $10.00 USD y activas el reparto continuo (40% creador / 60% plataforma) de ingresos por los anuncios mostrados en tus videos." }, { pregunta: "¿Los bonos se vuelven a activar o cómo sigo ganando después?", respuesta: "Las bonificaciones de $2.00 USD y $10.00 USD son recompensas únicas de bienvenida al alcanzar tus primeras metas. Una vez que desbloqueas la monetización completa, tu canal queda activo de forma permanente para generar pagos mensuales continuos (mínimo $10.00 USD acumulados) basados en las vistas y los anuncios que generen tus videos cada mes." }].map((item, idx) => {
+            {[...PREGUNTAS_FRECUENTES, { pregunta: "¿Cómo funcionan las bonificaciones y cómo se cumplen?", respuesta: "Puedes ganar de dos formas: 1) Bono Rápido: Si alcanzas 1,000 vistas calificadas (+16s) de usuarios reales en tus videos, recibes $2.00 USD directo a tu PayPal aunque aún no tengas los 100 fans. 2) Monetización Completa: Al completar los 3 requisitos del canal (100 fans reales, 1,000 vistas calificadas y 5 videos originales), recibes un bono de $10.00 USD y activas el reparto continuo (40% creador / 60% plataforma) de ingresos por los anuncios mostrados en tus videos." }, { pregunta: "¿Los bonos se vuelven a activar o cómo sigo ganando después?", respuesta: "Las bonificaciones de $2.00 USD y $10.00 USD son recompensas únicas de bienvenida al alcanzar tus primeras metas. Una vez que desbloqueas la monetización completa, tu canal queda activo de forma permanente para generar pagos mensuales continuos (mínimo $10.00 USD acumulados) basados en las vistas y los anuncios que generen tus videos cada mes." }].map((item, idx) => {
               const abierta = faqAbierta === idx;
               return (
                 <div key={idx} className="py-2.5 first:pt-1 last:pb-1">
@@ -469,6 +469,7 @@ export default function PanelMonetizacion({
 </div>
   );
 }
+
 
 
 

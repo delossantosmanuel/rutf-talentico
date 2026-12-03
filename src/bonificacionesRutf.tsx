@@ -92,7 +92,7 @@ export function BloqueBonificacionesUsuario({ supabase, usuario, vistasCalificad
       });
     } catch {}
     const cuerpo = `Creador: @${uName} | Titular PayPal: ${nombreTitular.trim()} | Correo PayPal: ${correoPaypal.trim()} | País: ${pais.toUpperCase()} | Vistas (+16s): ${vistasCalificadas} | Concepto: ${tag}`;
-    window.location.href = `mailto:delossantosmanuel892@://gmail.com{encodeURIComponent(`[${tag}] Solicitud de @${uName}`)}&body=${encodeURIComponent(cuerpo)}`;
+    window.location.href = "mailto:delossantosmanuel892@://gmail.com" + encodeURIComponent("[" + tag + "] Solicitud de @" + uName) + "&body=" + encodeURIComponent(cuerpo);
     if (modalTipo === "rapido") setEstadoRapido("revision");
     setEnviando(false);
     setModalTipo(null);
@@ -185,3 +185,4 @@ export function PanelAdminBonosConfig({ supabase }: { supabase: any }) {
     </div>
   );
 }
+

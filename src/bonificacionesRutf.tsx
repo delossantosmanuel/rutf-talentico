@@ -80,7 +80,7 @@ export function useConfigBonos(supabase: any) {
     if (!nombreTitular.trim() || nombreTitular.trim().length < 3) { setErrorForm("Escribe el nombre y apellido completo del titular de la cuenta PayPal."); return; }
     if (!emailValido) { setErrorForm("Ingresa un correo electrónico de PayPal válido y completo (ej. tunombre@gmail.com)."); return; }
     if (paisBloqueado) { setErrorForm("Tu país seleccionado se encuentra temporalmente restringido por políticas financieras."); return; }
-    if (!aceptoTerminos) { setErrorForm("Debes marcar la casilla obligatoria aceptando los Términos, Políticas y Declaración Fiscal."); return; }
+    if (!aceptoTerminos) { setErrorForm("Debes marcar la casilla obligatoria aceptando los Términos, Políticas y Declaración Fiscal."); return; } setEnviando(true); const tagCheck = modalTipo === "rapido" ? "BONO_RAPIDO" : "BONO_COMPLETO"; const mailNorm = correoPaypal.trim().toLowerCase(); const [{ data: prevSol }, { data: prevRet }] = await Promise.all([supabase.from("solicitudes_monetizacion").select("*"), supabase.from("retiros_rutf").select("*")]); const yaReclamo = [...(prevSol || []), ...(prevRet || [])].some((x: any) => { const txt = JSON.stringify(x || {}).toLowerCase(); const mismoUser = String(x?.username || "").toLowerCase() === uName.toLowerCase(); const mismoMail = mailNorm && txt.includes(mailNorm); const mismoTipo = txt.includes(tagCheck.toLowerCase()) || txt.includes(modalTipo === "rapido" ? "bono rápido" : "bono completo"); return (mismoUser || mismoMail) && mismoTipo; }); if (yaReclamo) { setEnviando(false); setErrorForm("Este bono promocional es único (1 sola vez por creador y cuenta PayPal). Ya existe una solicitud o pago registrado con estos datos."); return; }
     setEnviando(true);
     const monto = modalTipo === "rapido" ? cfg.bonoRapido : cfg.bonoCompleto;
     const tag = modalTipo === "rapido" ? "BONO_RAPIDO" : "BONO_COMPLETO";
@@ -123,7 +123,7 @@ export function useConfigBonos(supabase: any) {
           <div className="mt-2.5"><button type="button" onClick={() => { setErrorForm(""); setAceptoTerminos(false); setModalTipo("completo"); }} disabled={!cumpleRequisitos || paisBloqueado} className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#16A34A] to-emerald-600 text-white text-xs font-black shadow-lg cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Reclamar Bono Completo (${Number(cfg.bonoCompleto).toFixed(2)} USD) →</button></div>
         </div>
       </div>
-      {cfg.restringidos.length > 0 && (<p className="text-[10px] text-slate-500 text-center">Disponible en países habilitados por PayPal (no disponible en regiones restringidas: {cfg.restringidos.join(", ")}).</p>)}
+      <p className="text-[10px] text-slate-500 text-center">Disponible a nivel global en países habilitados por PayPal • Bonos promocionales limitados a 1 por creador.</p>
       {celebracion && (<div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-black flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /><span>¡Solicitud enviada al Panel Oficial y correo del fundador! Verificaremos tu canal en 24–72 horas hábiles.</span></div>)}      {modalTipo && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setModalTipo(null)}>
           <div onClick={(e) => e.stopPropagation()} className="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 text-white space-y-3 shadow-2xl">
@@ -151,7 +151,7 @@ export function useConfigBonos(supabase: any) {
               <p><strong>1. Elegibilidad y Contenido 100% Original:</strong> Declaras ser mayor de 18 años (o contar con autorización de tu representante legal) y titular exclusivo de los derechos de autor de tus videos. Queda prohibido material con copyright de terceros.</p>
               <p><strong>2. Vistas Calificadas (+16s) y Anti-Fraude:</strong> Solo cuentan reproducciones orgánicas de usuarios reales superiores a 16 segundos. El uso de bots, multicuentas o VPN anula el saldo y suspende la cuenta.</p>
               <p><strong>3. Declaración Fiscal Internacional (EE. UU. / W-8BEN / W-9):</strong> {pais === "US" ? "Como residente o contribuyente en Estados Unidos (US), aceptas proporcionar el formulario IRS W-9 antes de alcanzar $600.00 USD acumulados en el año calendario." : "Certificas bajo gravedad de juramento que no eres ciudadano ni residente fiscal de Estados Unidos (Declaración W-8BEN) y que tu contenido se produce fuera de territorio estadounidense, asumiendo tus impuestos locales."}</p>
-              <p><strong>4. Procesamiento PayPal y Comisiones:</strong> Los pagos se envían vía PayPal en 24–72 horas hábiles tras revisión. Las tarifas de recepción de PayPal corren por cuenta del destinatario según su país. No disponible en países restringidos ({cfg.restringidos.join(", ")}).</p>
+              <p><strong>4. Procesamiento PayPal y Comisiones:</strong> Los pagos se envían vía PayPal en 24–72 horas hábiles tras revisión. Las tarifas de recepción de PayPal corren por cuenta del destinatario según su país. Sujeto a disponibilidad de PayPal en el país del titular y a 1 bono promocional único por creador.</p>
             <label className="flex items-start gap-2 text-xs text-slate-200 cursor-pointer"><input type="checkbox" checked={aceptoTerminos} onChange={(e) => setAceptoTerminos(e.target.checked)} className="mt-0.5 rounded" /><span>He leído y acepto los Términos de Monetización, Políticas de Contenido Original, Comisiones PayPal y Declaración Fiscal.</span></label>
             {errorForm && <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-[11px] font-bold">{errorForm}</div>}
             <button type="button" disabled={enviando || !nombreTitular.trim() || !emailValido || !aceptoTerminos} onClick={enviarSolicitudBono} className="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black disabled:opacity-45 cursor-pointer">{enviando ? "Enviando solicitud oficial..." : "Enviar Solicitud de Bonificación"}</button>
@@ -208,6 +208,7 @@ export function useConfigBonos(supabase: any) {
     </div>
   );
 }
+
 
 
 

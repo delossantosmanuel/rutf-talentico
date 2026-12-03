@@ -362,7 +362,7 @@ export default function PanelAdminPagos({ supabase: supabaseProp, usuario, onVol
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-black text-slate-900">@{r.username}</span>
+                      <span className="text-sm font-black text-slate-900">@{r.username}</span><span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">{String(r.correo_paypal || "").includes("BONO RÁPIDO") ? "BONO RÁPIDO" : String(r.correo_paypal || "").includes("BONO COMPLETO") ? "BONO COMPLETO" : "RETIRO ANUNCIOS"}</span>
                       <span className="text-xs font-bold text-slate-500">({r.nombre_titular})</span>
                     </div>
                     <p className="text-xs text-blue-600 font-extrabold mt-0.5">PayPal: {r.correo_paypal}</p>
@@ -430,7 +430,7 @@ export default function PanelAdminPagos({ supabase: supabaseProp, usuario, onVol
                   <button
                     type="button"
                     disabled={ocupado || r.estado === "pagado"}
-                    onClick={async () => {
+                    onClick={async () => { const confirmar = window.confirm(`CONFIRMACIÓN OFICIAL DE PAGO - RUTF TALENTICO\n\n• Creador: @${r.username}\n• Titular Legal: ${r.nombre_titular || r.username}\n• Cuenta PayPal: ${String(r.correo_paypal || "").split("|")[0].trim()}\n• País: ${r.pais_nombre || "Verificado"}\n• Monto a acreditar: $${Number(r.monto_usd || 0).toFixed(2)} USD\n\n¿Confirmas que verificaste estos datos y deseas ejecutar el pago oficial ahora?`); if (!confirmar) return;
   try {
     const resApi = await fetch("/api/paypal-payout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ retiroId: r.id, emailPaypal: String(r.correo_paypal || "").split("|")[0].trim(), montoUsd: r.monto_usd, nombreTitular: r.nombre_titular || r.username, concepto: `Pago oficial RUTF TALENTICO - $${Number(r.monto_usd || 0).toFixed(2)} USD` }) });
     const dataApi = await resApi.json();
@@ -495,6 +495,7 @@ export default function PanelAdminPagos({ supabase: supabaseProp, usuario, onVol
     </div>
   );
 }
+
 
 
 

@@ -57,7 +57,7 @@ export function BloqueBonificacionesUsuario({ supabase, usuario, vistasCalificad
     const monto = modalTipo === "rapido" ? cfg.bonoRapido : cfg.bonoCompleto;
     const tag = modalTipo === "rapido" ? `BONO_RAPIDO ($${monto.toFixed(2)} USD)` : `BONO_COMPLETO ($${monto.toFixed(2)} USD)`;
     try {
-      await supabase.from("solicitudes_monetizacion").insert({
+      try { await supabase.from("retiros_rutf").insert({ usuario_id: usuario?.id || null, username: uName || "creador", email_paypal: `${correoPaypal.trim()} [${tag} • ${nombreTitular.trim()} • País:${pais.toUpperCase()}]`, monto_usd: monto, estado: "en_revision" }); } catch {} await supabase.from("solicitudes_monetizacion").insert({
         username: uName || "creador",
         paypal_email: `${correoPaypal.trim()} | [${tag} • ${nombreTitular.trim()} • País:${pais.toUpperCase()}]`,
         estado: "pendiente",
@@ -73,7 +73,7 @@ export function BloqueBonificacionesUsuario({ supabase, usuario, vistasCalificad
     if (modalTipo === "rapido") setEstadoRapido("revision");
     setEnviando(false);
     setModalTipo(null);
-    setCelebracion(true);
+    window.location.href = `mailto:delossantosmanuel892@://gmail.com{encodeURIComponent(`[${tag}] Solicitud de @${uName}`)}&body=${encodeURIComponent(`Creador: @${uName}\nTitular PayPal: ${nombreTitular.trim()}\nCorreo PayPal: ${correoPaypal.trim()}\nPaís: ${pais.toUpperCase()}\nVistas (+16s): ${vistasCalificadas}\nConcepto: ${tag}`)}`; setCelebracion(true);
     setTimeout(() => setCelebracion(false), 4500);
   };
 
@@ -114,7 +114,7 @@ export function BloqueBonificacionesUsuario({ supabase, usuario, vistasCalificad
             <Sparkles className="w-4 h-4 text-[#38BDF8]" />
           </div>
           <div className="text-base font-black text-white">Bono de ${cfg.bonoCompleto.toFixed(2)} USD + Anuncios</div>
-          <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">Al completar los 3 requisitos + reparto mensual (40% creador / 60% plataforma).</p>
+          <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">Al completar los 3 requisitos + pagos mensuales continuos por los anuncios generados en tus videos.</p>
           {!esAdminOficial && cumpleRequisitos && !paisBloqueado && (
             <button type="button" onClick={() => { setAceptoTerminos(false); setModalTipo("completo"); }} className="mt-2.5 w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#38BDF8] text-white text-xs font-black shadow-lg cursor-pointer">
               Reclamar Bono Completo ${cfg.bonoCompleto.toFixed(2)} USD
@@ -180,3 +180,4 @@ export function PanelAdminBonosConfig({ supabase }: { supabase: any }) {
     </div>
   );
 }
+

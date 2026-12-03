@@ -267,7 +267,7 @@ export default function PanelAdminPagos({ supabase: supabaseProp, usuario, onVol
 
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-black">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Panel Oficial de Pagos • RUTF Talentico</span></div></div><div className="max-w-4xl mx-auto px-4 pt-3"><PanelAdminBonosConfig supabase={supabase} /></div><div className="hidden"><div>
+            <span>Panel Oficial de Pagos • RUTF Talentico</span>
           </div>
 
           <button
@@ -282,7 +282,7 @@ export default function PanelAdminPagos({ supabase: supabaseProp, usuario, onVol
       </div>
 
       <div className="max-w-4xl mx-auto px-4 py-5 pb-16 space-y-4">
-             <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+             <PanelAdminBonosConfig supabase={supabase} /><div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
        <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs">
          <p className="text-[10px] sm:text-xs font-extrabold text-slate-500">Saldo Creadores</p>
          <p className="text-base sm:text-xl font-black text-blue-700 mt-0.5">
@@ -480,4 +480,5 @@ export default function PanelAdminPagos({ supabase: supabaseProp, usuario, onVol
     </div>
   );
 }
+
 

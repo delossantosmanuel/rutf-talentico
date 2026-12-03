@@ -198,7 +198,7 @@ export function useConfigBonos(supabase: any) {
           </div>
         </div>
       </div>
-        <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">Países Bloqueados Activos ({listaRestringidos.length}) — Haz clic en × para habilitar un país:</p>
+        <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5"><p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">Países Bloqueados Activos ({listaRestringidos.length}) — Haz clic en × para habilitar un país:</p>
         <div className="flex flex-wrap gap-1.5">{listaRestringidos.length === 0 ? (<span className="text-xs text-slate-400">Ningún país restringido actualmente.</span>) : (listaRestringidos.map((code) => { const info = PAISES_ISO_CATALOGO.find((x) => x.code === code); return (<span key={code} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-200 text-[11px] font-black"><span>{info?.flag || "🌐"}</span><span>{info ? `${info.name} (${code})` : code}</span><button type="button" onClick={() => quitarPaisRestringido(code)} title="Quitar restricción" className="ml-0.5 hover:text-white cursor-pointer">×</button></span>); }))}</div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -208,3 +208,4 @@ export function useConfigBonos(supabase: any) {
     </div>
   );
 }
+

@@ -123,15 +123,15 @@ export default function PanelMonetizacion({
           supabase
             .from("suscripciones_canal")
             .select("*", { count: "exact", head: true })
-            .ilike("canal_username", usuario.username),
+            .ilike("canal_username", `%${String(usuario.username || "").replace(/^@/, "").trim()}%`),
           supabase
             .from("videos")
             .select("id,vistas")
-            .ilike("autor", usuario.username),
+            .or(`autor.ilike.%${String(usuario.username || "").replace(/^@/, "").trim()}%,usuario_id.eq.${usuario.id}`),
           supabase
             .from("vistas_calificadas")
             .select("*", { count: "exact", head: true })
-            .ilike("autor_canal", usuario.username),
+            .ilike("autor_canal", `%${String(usuario.username || "").replace(/^@/, "").trim()}%`),
         ]);
 
       const cantVideos = Array.isArray(videosUsuario) ? videosUsuario.length : 0;
@@ -469,6 +469,7 @@ export default function PanelMonetizacion({
 </div>
   );
 }
+
 
 
 

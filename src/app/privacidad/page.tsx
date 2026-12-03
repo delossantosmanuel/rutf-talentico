@@ -8,11 +8,25 @@ export default function PrivacidadPage() {
           <div>
             <h1 className="text-2xl font-black text-slate-900">Política de Privacidad y Términos de Uso</h1>
             <p className="text-xs font-bold text-blue-600 mt-1">RUTF Talentico • Plataforma Oficial • Fundada en 2026</p>
-          </div>
+            <section className="space-y-2 text-sm leading-relaxed text-slate-600">
+          <h2 className="text-base font-black text-slate-900">8. Est&aacute;ndares de Seguridad Infantil y Tolerancia Cero (CSAE / CSAM)</h2>
+          <p>
+            <strong>RUTF Talentico</strong> mantiene una pol&iacute;tica estricta de tolerancia cero frente a cualquier forma de explotaci&oacute;n y abuso sexual infantil (CSAE) o material de abuso sexual infantil (CSAM). Queda terminantemente prohibido publicar, compartir, solicitar o promover contenido que ponga en riesgo la integridad de menores de edad. Los usuarios pueden denunciar de forma inmediata cualquier publicaci&oacute;n o cuenta sospechosa mediante las herramientas de reporte dentro de la aplicaci&oacute;n o escribiendo directamente a nuestro punto de contacto oficial de seguridad infantil: <strong>delossantosmanuel892@gmail.com</strong>. Toda infracci&oacute;n conlleva la eliminaci&oacute;n inmediata del contenido, la suspensi&oacute;n permanente de la cuenta y la notificaci&oacute;n a las autoridades regionales e internacionales competentes conforme a las leyes vigentes.
+          </p>
+        </section>
+
+      </div>
           <Link href="/" className="bg-slate-900 text-white text-xs font-black px-4 py-2 rounded-full hover:bg-blue-600 transition">
             Volver a la App
           </Link>
-        </div>
+          <section className="space-y-2 text-sm leading-relaxed text-slate-600">
+          <h2 className="text-base font-black text-slate-900">8. Est&aacute;ndares de Seguridad Infantil y Tolerancia Cero (CSAE / CSAM)</h2>
+          <p>
+            <strong>RUTF Talentico</strong> mantiene una pol&iacute;tica estricta de tolerancia cero frente a cualquier forma de explotaci&oacute;n y abuso sexual infantil (CSAE) o material de abuso sexual infantil (CSAM). Queda terminantemente prohibido publicar, compartir, solicitar o promover contenido que ponga en riesgo la integridad de menores de edad. Los usuarios pueden denunciar de forma inmediata cualquier publicaci&oacute;n o cuenta sospechosa mediante las herramientas de reporte dentro de la aplicaci&oacute;n o escribiendo directamente a nuestro punto de contacto oficial de seguridad infantil: <strong>delossantosmanuel892@gmail.com</strong>. Toda infracci&oacute;n conlleva la eliminaci&oacute;n inmediata del contenido, la suspensi&oacute;n permanente de la cuenta y la notificaci&oacute;n a las autoridades regionales e internacionales competentes conforme a las leyes vigentes.
+          </p>
+        </section>
+
+      </div>
 
         <section className="space-y-2 text-sm leading-relaxed text-slate-600">
           <h2 className="text-base font-black text-slate-900">1. Identidad del Fundador y Contacto Oficial</h2>
@@ -59,6 +73,13 @@ export default function PrivacidadPage() {
           <h2 className="text-base font-black text-slate-900">7. Impuestos, Cumplimiento Global y Prevención de Fraude</h2>
           <p>
             Cada creador es responsable de declarar y cumplir con las obligaciones fiscales o tributarias aplicables en su país de residencia respecto a los ingresos generados en la plataforma. RUTF Talentico audita cada solicitud de pago y se reserva el derecho de retener, rechazar o cancelar pagos si se detecta tráfico artificial, bots, suplantación de identidad, infracción de derechos de autor o incumplimiento de las políticas comunitarias.
+          </p>
+        </section>
+
+        <section className="space-y-2 text-sm leading-relaxed text-slate-600">
+          <h2 className="text-base font-black text-slate-900">8. Est&aacute;ndares de Seguridad Infantil y Tolerancia Cero (CSAE / CSAM)</h2>
+          <p>
+            <strong>RUTF Talentico</strong> mantiene una pol&iacute;tica estricta de tolerancia cero frente a cualquier forma de explotaci&oacute;n y abuso sexual infantil (CSAE) o material de abuso sexual infantil (CSAM). Queda terminantemente prohibido publicar, compartir, solicitar o promover contenido que ponga en riesgo la integridad de menores de edad. Los usuarios pueden denunciar de forma inmediata cualquier publicaci&oacute;n o cuenta sospechosa mediante las herramientas de reporte dentro de la aplicaci&oacute;n o escribiendo directamente a nuestro punto de contacto oficial de seguridad infantil: <strong>delossantosmanuel892@gmail.com</strong>. Toda infracci&oacute;n conlleva la eliminaci&oacute;n inmediata del contenido, la suspensi&oacute;n permanente de la cuenta y la notificaci&oacute;n a las autoridades regionales e internacionales competentes conforme a las leyes vigentes.
           </p>
         </section>
 

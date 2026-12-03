@@ -124,7 +124,7 @@ export default function PanelMonetizacion({
             .from("suscripciones_canal")
             .select("*", { count: "exact", head: true })
             .ilike("canal_username", `%${String(usuario.username || "").replace(/^@/, "").trim()}%`),
-            supabase.from("videos").select("*").then((res: any) => { const uNorm = String(usuario.username || "").replace(/^@/, "").toLowerCase().trim(); const nNorm = String(usuario.nombre_canal || "").toLowerCase().trim(); const uId = String(usuario.id || "").trim(); const filtrados = (res.data || []).filter((v: any) => { const a = String(v.autor || v.username || "").replace(/^@/, "").toLowerCase().trim(); const c = String(v.nombre_canal || v.canal || "").toLowerCase().trim(); const vidUid = String(v.usuario_id || v.user_id || "").trim(); return (uId && vidUid === uId) || (uNorm && (a === uNorm || c === uNorm)) || (nNorm && (a === nNorm || c === nNorm)); }); return { data: filtrados }; }),
+            supabase.from("videos").select("*").then((res: any) => { const uNorm = String(usuario.username || "").replace(/^@/, "").toLowerCase().trim(); const nNorm = String((usuario as any).nombre_canal || "").toLowerCase().trim(); const uId = String(usuario.id || "").trim(); const filtrados = (res.data || []).filter((v: any) => { const a = String(v.autor || v.username || "").replace(/^@/, "").toLowerCase().trim(); const c = String(v.nombre_canal || v.canal || "").toLowerCase().trim(); const vidUid = String(v.usuario_id || v.user_id || "").trim(); return (uId && vidUid === uId) || (uNorm && (a === uNorm || c === uNorm)) || (nNorm && (a === nNorm || c === nNorm)); }); return { data: filtrados }; }),
           supabase
             .from("vistas_calificadas")
             .select("*", { count: "exact", head: true })
@@ -466,6 +466,7 @@ export default function PanelMonetizacion({
 </div>
   );
 }
+
 
 
 

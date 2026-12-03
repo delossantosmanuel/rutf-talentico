@@ -20,7 +20,7 @@ export const PAISES_ISO_CATALOGO = [
   { code: "NI", name: "Nicaragua", flag: "🇳🇮" },
   { code: "HT", name: "Haití", flag: "🇭🇹" },
 ];
-const DEFAULT_CFG = { bonoRapido: 2, bonoCompleto: 10, restringidos: [] };
+const DEFAULT_CFG = { bonoRapido: 2, bonoCompleto: 10, restringidos: [] as string[] };
 export function useConfigBonos(supabase: any) {
   const [cfg, setCfg] = useState(DEFAULT_CFG);
   useEffect(() => {
@@ -208,6 +208,7 @@ export function useConfigBonos(supabase: any) {
     </div>
   );
 }
+
 
 
 

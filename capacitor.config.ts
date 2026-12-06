@@ -1,7 +1,7 @@
 ﻿import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.rutftalentico.app',
+  appId: 'com.rutf.talentico',
   appName: 'RUTF Talentico',
   webDir: 'public',
   server: {
@@ -20,5 +20,6 @@ const config: CapacitorConfig = {
 };
 
 export default config;
+
 
 

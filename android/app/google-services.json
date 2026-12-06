@@ -1,0 +1,29 @@
+﻿{
+  "project_info": {
+    "project_number": "1077673634752",
+    "project_id": "rutf-talentico-a8219",
+    "storage_bucket": "rutf-talentico-a8219.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1077673634752:android:97de0838b207816e3db625",
+        "android_client_info": {
+          "package_name": "com.rutf.talentico"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBdsCefMg0-EPyLGn0RqXnI6vSZbQZWVBU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

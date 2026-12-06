@@ -1526,135 +1526,153 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
 )}
 
 
-        {!canalVisitado && tab === "inicio" && (
+        {!canalVisitado && tab === "inicio" && (() => {
+  const videosLargos = recomendados.filter((v) => v.tipo === "largo");
+  const heroVideo = videosLargos[0] || null;
+  const topCuatro = videosLargos.slice(1, 5);
+  const restoLargos = videosLargos.slice(5);
 
-          <div className="space-y-8">
-            <section>
-              <h3 className="font-extrabold mb-3 text-[#F8FAFC] flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />Escenario Principal</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 w-full max-w-7xl mx-auto gap-5 px-1">
-          {recomendados.filter(v => v.tipo === "largo").map((v, idx) => (
-  <React.Fragment key={v.id}>
-
-                  <div key={v.id} className="relative bg-gradient-to-b from-[#162032] to-[#0F172A] rounded-[22px] border border-[#2A3A54] text-[#F8FAFC] overflow-hidden shadow-md md:odd:-rotate-[0.8deg] md:even:rotate-[0.8deg] md:hover:rotate-0 md:hover:-translate-y-1.5 md:hover:scale-[1.03] md:hover:border-[#FF6B00] md:hover:shadow-[0_14px_34px_rgba(37,99,235,0.32)] transition-all duration-300">
-                                      <div data-video-largo-id={v.id} onClick={() => abrirVideo(v)} className="relative aspect-video bg-slate-900 flex items-center justify-center cursor-pointer overflow-hidden group">
-                      {videoAutoplayId === v.id ? (
-                        <video
-                          src={v.video_url}
-                          autoPlay
-                          muted
-                          loop
-                          playsInline
-                          className="w-full h-full object-cover"
-                        />
-                      ) : v.miniatura_url ? (
-                        <img src={v.miniatura_url} alt={v.titulo} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                      ) : (
-                        <video
-                          src={`${v.video_url}#t=0.5`}
-                          preload="metadata"
-                          muted
-                          playsInline
-                          className="w-full h-full object-cover opacity-90"
-                        />
-                      )}
-                      {videoAutoplayId === v.id && (<>
-                            <div className="pointer-events-none absolute inset-0 z-20 rounded-[22px] border-2 border-[#38BDF8] [animation:flashCamara_0.85s_ease-out_1_forwards]" />
-                        <div className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0B1120]/85 backdrop-blur-md border border-[#FF6B00]/50 text-[#F8FAFC] text-[10px] font-black tracking-wide shadow-md">
-                          <span className="w-2 h-2 rounded-full bg-[#FF6B00] animate-ping" />
-                          <span>En escena</span>
-                        </div>
-                      </>)}
-                    </div>
-                  <div className="p-4 space-y-2">
-                    <h4 onClick={() => abrirVideo(v)} className="font-bold text-sm line-clamp-1 cursor-pointer">{v.titulo}</h4>
-                    <div className="flex items-center justify-between gap-2 text-xs text-[#94A3B8]">
-                      {renderCreador(v.creador)}
-                      {esMiCanal(v.creador) ? (
-                        <span className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-[11px] font-extrabold text-blue-400">Tu Canal</span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => toggleSuscripcion(v.creador)}
-                          className={`px-3 py-1 rounded-full text-[11px] font-black transition ${
-                            suscritos[v.creador]
-                              ? "bg-slate-900 text-white"
-                              : "bg-gradient-to-r from-[#2563EB] to-[#FF6B00] hover:opacity-95 text-white shadow-xs shrink-0 whitespace-nowrap px-2.5 py-1 text-[11px]"
-                          }`}
-                        >
-                          {suscritos[v.creador] ? "Eres Fan ✓" : "Hazte Fan"}
-                        </button>
-                      )}
-                    </div>
-
-                      <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                        <div className="flex gap-1.5">
-                          <button onClick={() => reaccionar(v, "like")} className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${votos[v.id] === "like" ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-700"}`}><Sparkles className="w-3.5 h-3.5" /> ({v.likes || 0})</button>
-                          <button onClick={() => reaccionar(v, "dislike")} className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${votos[v.id] === "dislike" ? "bg-orange-600 text-white" : "bg-orange-50 text-orange-700"}`}><ShieldAlert className="w-3.5 h-3.5" /> ({v.dislikes || 0})</button>
-                          <button onClick={() => setVideoCompartir(v)} title="Compartir" className="p-1.5 rounded-lg bg-[#0B1120] text-[#94A3B8] hover:bg-slate-200 cursor-pointer"><Share2 className="w-3.5 h-3.5" /></button>
-                        </div>
-                        <span className="text-[11px] text-[#94A3B8] font-bold">{v.vistas || 0} {(v.vistas || 0) === 1 ? "vista" : "vistas"}</span>
-                      </div>
-                    </div>
-                  </div>
-                      {(idx + 1) % 6 === 0 && (
-      <div className="bg-[#162032] rounded-[18px] border border-[#2A3A54] text-[#F8FAFC] p-4 shadow-sm flex flex-col justify-between space-y-2.5">
-        <div className="flex items-center justify-between">
-          <span className="px-2 py-0.5 rounded-full bg-[#0B1120] text-[#94A3B8] text-[10px] font-black uppercase tracking-wider">
-            Patrocinado • AdMob
-          </span>
-          <span className="text-[10px] text-[#94A3B8] font-semibold">RUTF Ads</span>
+    const renderMedia = (v: Video, esHero = false) => (
+    <div data-video-largo-id={v.id} onClick={() => abrirVideo(v)} className={`relative ${esHero ? "h-32 sm:h-56" : "aspect-video rounded-xl"} bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0B1120] flex items-center justify-center cursor-pointer overflow-hidden group`}>
+      {videoAutoplayId === v.id ? (
+        <video src={v.video_url} autoPlay muted loop playsInline className="w-full h-full object-cover" />
+      ) : v.miniatura_url ? (
+        <img src={v.miniatura_url} alt={v.titulo} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+      ) : (
+        <video src={`${v.video_url}#t=0.6`} preload="metadata" muted playsInline onLoadedMetadata={(e) => { try { if (e.currentTarget.duration > 0.6) e.currentTarget.currentTime = 0.6; } catch {} }} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+      )}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1120]/70 via-transparent to-transparent" />
+      {esHero && (
+        <div className="absolute top-2 left-2.5 z-10 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0B1120]/85 backdrop-blur-md border border-amber-400/60 text-amber-300 text-[10px] font-black tracking-wide shadow">
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+          <span>EN ESCENA</span>
         </div>
-        <div className="space-y-1">
-          <p className="text-sm font-black text-[#F8FAFC]">Impulsa tu talento y monetiza tus videos</p>
-          <p className="text-xs text-[#94A3B8] leading-relaxed">
-            Espacio publicitario nativo integrado en RUTF Talentico. Los ingresos ayudan a financiar pagos directos a creadores.
-          </p>
+      )}
+      {!esHero && (
+        <span className="absolute bottom-1.5 right-1.5 z-10 px-1.5 py-0.5 rounded bg-black/80 text-white text-[10px] font-bold">
+          {v.vistas || 0}v
+        </span>
+      )}
+    </div>
+  );
+
+  const renderCard = (v: Video) => (
+    <div key={v.id} className="group flex flex-col gap-1.5">
+      {renderMedia(v, false)}
+      <div className="px-0.5 space-y-0.5">
+        <h4 onClick={() => abrirVideo(v)} className="font-bold text-xs sm:text-sm text-[#F8FAFC] line-clamp-1 leading-tight cursor-pointer group-hover:text-[#38BDF8] transition">
+          {v.titulo}
+        </h4>
+        <div className="flex items-center justify-between gap-1 text-[11px] text-[#94A3B8]">
+          <div className="truncate">{renderCreador(v.creador)}</div>
+          <EscudoComunitario supabase={supabase} usuario={usuario} objetivoAutor={v.creador} objetivoTitulo={v.titulo} objetivoId={v.id} tipo="video" compacto />
         </div>
-        <button
-          type="button"
-          onClick={() => setTab("monetizar")}
-          className="w-full py-2 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-black transition"
-        >
-          Conocer Programa de Creadores →
-        </button>
       </div>
-    )}
-  </React.Fragment>
+    </div>
+  );
+  return (
+    <div className="space-y-6 w-full max-w-7xl mx-auto px-1">
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="font-extrabold text-sm sm:text-base text-[#F8FAFC] flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#2563EB]" />
+            <span>Escenario Principal</span>
+          </h3>
+          <span className="text-[11px] font-bold text-[#94A3B8]">{videosLargos.length} talentos</span>
+        </div>
 
-                ))}
-                  </div>
-                  {hayMasVideos && (
-                    <div className="mt-6 flex justify-center">
-                      <button
-                        type="button"
-                        onClick={cargarMasVideos}
-                        disabled={cargandoMas}
-                        className="px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-black shadow-md transition"
-                      >
-                        {cargandoMas ? "Cargando más talentos..." : "Cargar más videos"}
-                      </button>
-                    </div>
-                  )}
-                </section>
-            <section className="bg-[#162032] border border-[#2A3A54] rounded-[18px] text-[#F8FAFC] shadow-sm p-4 sm:p-5"><div className="flex items-center justify-between mb-3"><h3 className="font-black text-base text-[#F8FAFC] flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse" />Verticales / Shorts</h3><button type="button" onClick={() => { setIndiceShort(0); setTab("shorts"); }} className="text-xs font-extrabold text-blue-600 hover:underline">Ver en pantalla completa</button></div><div className="flex gap-3.5 overflow-x-auto pb-2 snap-x snap-mandatory"><button type="button" onClick={() => (usuario ? setTab("subir") : setMostrarAuth(true))} className="snap-start shrink-0 w-36 sm:w-44 aspect-[9/16] rounded-2xl rutf-shimmer bg-gradient-to-br from-[#2563EB] via-[#1E293B] to-[#FF6B00] text-white p-4 flex flex-col items-center justify-center text-center gap-2.5 shadow-lg hover:scale-[1.02] transition-transform cursor-pointer border border-white/20"><span className="w-11 h-14 rounded-xl bg-[#162032]/15 backdrop-blur-md border border-white/30 flex items-center justify-center shadow-inner"><Video className="w-5 h-5 text-white" strokeWidth={2} /></span><span className="text-xs font-black leading-tight">Lanzar Vertical</span><span className="text-[10px] text-white/85 font-medium">Publica tu talento en 9:16</span></button>{listaShorts.map((v, idx) => (<div key={v.id} onClick={() => { setIndiceShort(idx); setTab("shorts"); }} className="snap-start shrink-0 w-36 sm:w-44 aspect-[9/16] relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#1E293B] via-[#2563EB]/30 to-[#FF6B00]/25 shadow-md cursor-pointer group border border-[#2A3A54]/60">{v.miniatura_url ? (<img src={v.miniatura_url} alt={v.titulo} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />) : (<video src={`${v.video_url}#t=0.5`} muted playsInline preload="metadata" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />)}<div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent p-3 flex flex-col justify-between text-white"><span className="self-start bg-black/55 backdrop-blur-sm text-[10px] font-bold px-2 py-0.5 rounded-full">{v.vistas || 0} {(v.vistas || 0) === 1 ? "vista" : "vistas"}</span><div className="space-y-0.5"><p className="text-xs font-extrabold truncate leading-snug">{v.titulo}</p><p className="text-[10px] text-slate-300 font-semibold truncate">{v.creador}</p></div></div></div>))}
-                  </div>
-                  {hayMasVideos && (
-                    <div className="mt-6 flex justify-center">
-                      <button
-                        type="button"
-                        onClick={cargarMasVideos}
-                        disabled={cargandoMas}
-                        className="px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-black shadow-md transition"
-                      >
-                        {cargandoMas ? "Cargando más talentos..." : "Cargar más videos"}
-                      </button>
-                    </div>
-                  )}
-                </section>
+        {heroVideo && (
+          <div className="relative bg-gradient-to-b from-[#162032] to-[#0F172A] rounded-[22px] border border-[#2A3A54] text-[#F8FAFC] overflow-hidden shadow-lg hover:border-[#FF6B00]/80 transition-all duration-300">
+            {renderMedia(heroVideo, true)}
+            <div className="p-3.5 sm:p-4 space-y-2.5">
+              <h4 onClick={() => abrirVideo(heroVideo)} className="font-black text-sm sm:text-lg text-[#F8FAFC] line-clamp-2 leading-snug cursor-pointer hover:text-[#38BDF8] transition">{heroVideo.titulo}</h4>
+              <div className="flex items-center justify-between gap-2 text-xs text-[#94A3B8]">
+                {renderCreador(heroVideo.creador)}
+                {esMiCanal(heroVideo.creador) ? (
+                  <span className="shrink-0 px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-500/30 text-[11px] font-extrabold text-blue-400">Tu Canal</span>
+                ) : (
+                  <button type="button" onClick={() => toggleSuscripcion(heroVideo.creador)} className={`px-3.5 py-1 rounded-full text-[11px] font-black transition shrink-0 ${suscritos[heroVideo.creador] ? "bg-slate-800 text-white border border-slate-600" : "bg-gradient-to-r from-[#2563EB] to-[#FF6B00] text-white shadow-xs"}`}>
+                    {suscritos[heroVideo.creador] ? "Eres Fan ✓" : "Hazte Fan"}
+                  </button>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2A3A54]">
+                <div className="flex items-center gap-1.5">
+                  <button type="button" onClick={() => reaccionar(heroVideo, "like")} className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${votos[heroVideo.id] === "like" ? "bg-blue-600 text-white" : "bg-[#0B1120] text-blue-300 border border-[#2A3A54]"}`}>
+                    <Sparkles className="w-3.5 h-3.5" /> ({heroVideo.likes || 0})
+                  </button>
+                  <button type="button" onClick={() => reaccionar(heroVideo, "dislike")} className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${votos[heroVideo.id] === "dislike" ? "bg-orange-600 text-white" : "bg-[#0B1120] text-orange-300 border border-[#2A3A54]"}`}>
+                    <ShieldAlert className="w-3.5 h-3.5" /> ({heroVideo.dislikes || 0})
+                  </button>
+                  <button type="button" onClick={() => setVideoCompartir(heroVideo)} title="Compartir" className="p-1.5 rounded-lg bg-[#0B1120] text-[#94A3B8] hover:text-white border border-[#2A3A54] cursor-pointer">
+                    <Share2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <EscudoComunitario supabase={supabase} usuario={usuario} objetivoAutor={heroVideo.creador} objetivoTitulo={heroVideo.titulo} objetivoId={heroVideo.id} tipo="video" compacto />
+              </div>
+            </div>
           </div>
         )}
 
-                {tab === "shorts" && (
+        {topCuatro.length > 0 && (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {topCuatro.map((v) => renderCard(v))}
+          </div>
+        )}
+      </section>
+
+      <section className="bg-[#162032] border border-[#2A3A54] rounded-[20px] text-[#F8FAFC] shadow-sm p-3.5 sm:p-5">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-black text-sm sm:text-base text-[#F8FAFC] flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse" />
+            <span>Verticales / Shorts</span>
+          </h3>
+          <button type="button" onClick={() => { setIndiceShort(0); setTab("shorts"); }} className="text-xs font-extrabold text-[#38BDF8] hover:underline cursor-pointer">
+            Ver en pantalla completa
+          </button>
+        </div>
+        <div className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory">
+          <button type="button" onClick={() => (usuario ? setTab("subir") : setMostrarAuth(true))} className="snap-start shrink-0 w-32 sm:w-40 aspect-[9/16] rounded-2xl rutf-shimmer bg-gradient-to-br from-[#2563EB] via-[#1E293B] to-[#FF6B00] text-white p-3.5 flex flex-col items-center justify-center text-center gap-2 shadow-lg cursor-pointer border border-white/20">
+            <span className="w-10 h-12 rounded-xl bg-[#162032]/20 border border-white/30 flex items-center justify-center"><Video className="w-5 h-5 text-white" strokeWidth={2} /></span>
+            <span className="text-xs font-black leading-tight">Lanzar Vertical</span>
+            <span className="text-[10px] text-white/85 font-medium">Publica tu talento en 9:16</span>
+          </button>
+          {listaShorts.map((v, idx) => (
+            <div key={v.id} onClick={() => { setIndiceShort(idx); setTab("shorts"); }} className="snap-start shrink-0 w-32 sm:w-40 aspect-[9/16] relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0B1120] shadow-md cursor-pointer group border border-[#2A3A54]/80">
+              {v.miniatura_url ? (
+                <img src={v.miniatura_url} alt={v.titulo} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              ) : (
+                <video src={`${v.video_url}#t=0.6`} muted playsInline preload="metadata" onLoadedMetadata={(e) => { try { if (e.currentTarget.duration > 0.6) e.currentTarget.currentTime = 0.6; } catch {} }} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent p-2.5 flex flex-col justify-between text-white">
+                <span className="self-start bg-black/60 text-[10px] font-bold px-2 py-0.5 rounded-full">{v.vistas || 0} vistas</span>
+                <div className="space-y-0.5">
+                  <p className="text-xs font-extrabold truncate leading-snug">{v.titulo}</p>
+                  <p className="text-[10px] text-slate-300 font-semibold truncate">{v.creador}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {restoLargos.length > 0 && (
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {restoLargos.map((v) => renderCard(v))}
+        </section>
+      )}
+
+      {hayMasVideos && (
+        <div className="pt-2 pb-4 flex justify-center">
+          <button type="button" onClick={cargarMasVideos} disabled={cargandoMas} className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#FF6B00] text-white text-xs font-black shadow-md cursor-pointer">
+            {cargandoMas ? "Cargando más talentos..." : "Cargar más videos"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+})()}
+{tab === "shorts" && (
           <div className="max-w-md mx-auto space-y-3">
             <div className="flex items-center justify-between bg-[#162032] border border-[#2A3A54] text-[#F8FAFC]/90 rounded-2xl px-4 py-2.5 shadow-sm">
               <div className="flex items-center gap-2">
@@ -2036,6 +2054,8 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
+
 
 
 

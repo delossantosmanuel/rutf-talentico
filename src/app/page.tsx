@@ -1803,7 +1803,8 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                     playsInline
                     controls
                     onEnded={() => setIndiceShort((prev) => (prev + 1 < listaShorts.length ? prev + 1 : 0))}
-                    onTimeUpdate={(e) => registrarVistaCalificada(actual, e.currentTarget.currentTime)}
+                    preload="auto"
+                        onTimeUpdate={(e) => registrarVistaCalificada(actual, e.currentTarget.currentTime)}
                     className="w-full h-full object-cover"
                   />
 
@@ -2136,6 +2137,8 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
+
 
 
 

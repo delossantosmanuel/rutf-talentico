@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React, { useState } from "react";
 import { Upload, Hash, Tag, FileText, Type, AlertCircle, CheckCircle2, Image as ImageIcon, Sparkles } from "lucide-react";
 
@@ -226,51 +226,66 @@ export default function SubirVideoForm({ supabase, canalActual, onPublicado }: P
 
       clearInterval(intervalo);
       const totalMB = (archivo.size / (1024 * 1024)).toFixed(1);
+      const extMatch = (archivo.name || "").match(/\.[a-zA-Z0-9]{2,5}$/);
+      const extFinal = extMatch ? extMatch[0].toLowerCase() : ".mp4";
       const subirConReintentos = async (maxIntentos = 4): Promise<string> => {
         let ultimoError: any = null;
         for (let intento = 1; intento <= maxIntentos; intento++) {
           try {
             if (intento > 1) {
-              setDetalleSubida(`Reconectando red móvil (intento ${intento}/${maxIntentos})...`);
-              await new Promise((r) => setTimeout(r, intento * 1500));
+              setDetalleSubida(`Reintentando envío seguro (${intento}/${maxIntentos})...`);
+              await new Promise((r) => setTimeout(r, intento * 1200));
             }
             const { data: dataVid, error: errVid } = await supabase.functions.invoke("firmar-r2", {
-              body: { carpeta: "videos", nombreArchivo: `${Date.now()}-${archivo.name}` },
+              body: { carpeta: "videos", nombreArchivo: `video-${Date.now()}${extFinal}` },
             });
             if (errVid || !dataVid?.uploadUrl) {
               throw new Error(errVid?.message || dataVid?.error || "Error firmando video");
             }
 
-            return await new Promise<string>((resolve, reject) => {
-              const xhr = new XMLHttpRequest();
-              xhr.open("PUT", dataVid.uploadUrl, true);
-              xhr.timeout = 600000;
-              xhr.upload.onprogress = (ev) => {
-                if (ev.lengthComputable) {
-                  const subidoMB = (ev.loaded / (1024 * 1024)).toFixed(1);
-                  const pct = Math.min(95, Math.max(5, Math.round((ev.loaded / ev.total) * 95)));
-                  setProgreso(pct);
-                  setDetalleSubida(`${subidoMB} MB de ${totalMB} MB (${pct}%)`);
-                }
-              };
-              xhr.onload = () => {
-                if (xhr.status >= 200 && xhr.status < 300) {
-                  setProgreso(97);
-                  setDetalleSubida(`${totalMB} MB completados (97%)`);
-                  resolve(dataVid.publicUrl);
-                } else {
-                  reject(new Error(`Error R2 (${xhr.status})`));
-                }
-              };
-              xhr.ontimeout = () => reject(new Error("Tiempo de espera agotado en red móvil"));
-              xhr.onerror = () => reject(new Error("Microcorte de red al enviar a Cloudflare R2"));
-              xhr.send(archivo.slice(0, archivo.size, "application/octet-stream"));
-            });
+            if (intento <= 2) {
+              return await new Promise<string>((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open("PUT", dataVid.uploadUrl, true);
+                xhr.timeout = 600000;
+                xhr.upload.onprogress = (ev) => {
+                  if (ev.lengthComputable) {
+                    const subidoMB = (ev.loaded / (1024 * 1024)).toFixed(1);
+                    const pct = Math.min(95, Math.max(5, Math.round((ev.loaded / ev.total) * 95)));
+                    setProgreso(pct);
+                    setDetalleSubida(`${subidoMB} MB de ${totalMB} MB (${pct}%)`);
+                  }
+                };
+                xhr.onload = () => {
+                  if (xhr.status >= 200 && xhr.status < 300) {
+                    setProgreso(97);
+                    setDetalleSubida(`${totalMB} MB completados (97%)`);
+                    resolve(dataVid.publicUrl);
+                  } else {
+                    reject(new Error(`Error R2 (${xhr.status})`));
+                  }
+                };
+                xhr.ontimeout = () => reject(new Error("Tiempo de espera agotado"));
+                xhr.onerror = () => reject(new Error("Error XHR en WebView"));
+                xhr.send(archivo);
+              });
+            } else {
+              setProgreso(35);
+              setDetalleSubida(`Subiendo ${totalMB} MB en modo directo...`);
+              const putVid = await fetch(dataVid.uploadUrl, {
+                method: "PUT",
+                body: archivo,
+              });
+              if (!putVid.ok) throw new Error(`Error R2 fetch (${putVid.status})`);
+              setProgreso(97);
+              setDetalleSubida(`${totalMB} MB completados (97%)`);
+              return dataVid.publicUrl;
+            }
           } catch (err) {
             ultimoError = err;
           }
         }
-        throw ultimoError || new Error("No se pudo completar la subida tras varios reintentos.");
+        throw ultimoError || new Error("No se pudo completar la subida.");
       };
 
       const urlVideoFinal = await subirConReintentos(4);

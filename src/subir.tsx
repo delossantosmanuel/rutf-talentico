@@ -226,34 +226,54 @@ export default function SubirVideoForm({ supabase, canalActual, onPublicado }: P
 
       clearInterval(intervalo);
       const totalMB = (archivo.size / (1024 * 1024)).toFixed(1);
-      const { data: dataVid, error: errVid } = await supabase.functions.invoke("firmar-r2", {
-        body: { carpeta: "videos", nombreArchivo: `${Date.now()}-${archivo.name}` },
-      });
-      if (errVid || !dataVid?.uploadUrl) throw new Error(errVid?.message || dataVid?.error || "Error firmando video");
+      const subirConReintentos = async (maxIntentos = 4): Promise<string> => {
+        let ultimoError: any = null;
+        for (let intento = 1; intento <= maxIntentos; intento++) {
+          try {
+            if (intento > 1) {
+              setDetalleSubida(`Reconectando red móvil (intento ${intento}/${maxIntentos})...`);
+              await new Promise((r) => setTimeout(r, intento * 1500));
+            }
+            const { data: dataVid, error: errVid } = await supabase.functions.invoke("firmar-r2", {
+              body: { carpeta: "videos", nombreArchivo: `${Date.now()}-${archivo.name}` },
+            });
+            if (errVid || !dataVid?.uploadUrl) {
+              throw new Error(errVid?.message || dataVid?.error || "Error firmando video");
+            }
 
-      const urlVideoFinal = await new Promise<string>((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open("PUT", dataVid.uploadUrl, true);
-        xhr.upload.onprogress = (ev) => {
-          if (ev.lengthComputable) {
-            const subidoMB = (ev.loaded / (1024 * 1024)).toFixed(1);
-            const pct = Math.min(95, Math.max(5, Math.round((ev.loaded / ev.total) * 95)));
-            setProgreso(pct);
-            setDetalleSubida(`${subidoMB} MB de ${totalMB} MB (${pct}%)`);
+            return await new Promise<string>((resolve, reject) => {
+              const xhr = new XMLHttpRequest();
+              xhr.open("PUT", dataVid.uploadUrl, true);
+              xhr.timeout = 600000;
+              xhr.upload.onprogress = (ev) => {
+                if (ev.lengthComputable) {
+                  const subidoMB = (ev.loaded / (1024 * 1024)).toFixed(1);
+                  const pct = Math.min(95, Math.max(5, Math.round((ev.loaded / ev.total) * 95)));
+                  setProgreso(pct);
+                  setDetalleSubida(`${subidoMB} MB de ${totalMB} MB (${pct}%)`);
+                }
+              };
+              xhr.onload = () => {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                  setProgreso(97);
+                  setDetalleSubida(`${totalMB} MB completados (97%)`);
+                  resolve(dataVid.publicUrl);
+                } else {
+                  reject(new Error(`Error R2 (${xhr.status})`));
+                }
+              };
+              xhr.ontimeout = () => reject(new Error("Tiempo de espera agotado en red móvil"));
+              xhr.onerror = () => reject(new Error("Microcorte de red al enviar a Cloudflare R2"));
+              xhr.send(archivo.slice(0, archivo.size, "application/octet-stream"));
+            });
+          } catch (err) {
+            ultimoError = err;
           }
-        };
-        xhr.onload = () => {
-          if (xhr.status >= 200 && xhr.status < 300) {
-            setProgreso(97);
-            setDetalleSubida(`${totalMB} MB completados (97%)`);
-            resolve(dataVid.publicUrl);
-          } else {
-            reject(new Error(`Error R2 (${xhr.status}): ${xhr.responseText || xhr.statusText}`));
-          }
-        };
-        xhr.onerror = () => reject(new Error("Error de red al enviar directo a Cloudflare R2"));
-        xhr.send(archivo.slice(0, archivo.size, "application/octet-stream"));
-      });
+        }
+        throw ultimoError || new Error("No se pudo completar la subida tras varios reintentos.");
+      };
+
+      const urlVideoFinal = await subirConReintentos(4);
 
       const tagsLimpios = hashtags
         .split(/\s+/)
@@ -565,6 +585,7 @@ export default function SubirVideoForm({ supabase, canalActual, onPublicado }: P
     </form>
   );
 }
+
 
 
 

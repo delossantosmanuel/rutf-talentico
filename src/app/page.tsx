@@ -1181,7 +1181,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                             {v.miniatura_url ? (
                               <img src={v.miniatura_url} alt={v.titulo} className="w-full h-full object-cover" />
                             ) : (
-                              <video src={`${v.video_url}#t=0.5`} preload="metadata" muted playsInline className="w-full h-full object-cover" />
+                              <video src={`${v.video_url}#t=0.5`} preload="none" muted playsInline className="w-full h-full object-cover" />
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
@@ -1616,12 +1616,12 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
 
     const renderMedia = (v: Video, esHero = false) => (
     <div data-video-largo-id={v.id} onClick={() => abrirVideo(v)} className={`relative rutf-destello-card ${esHero ? "h-28 sm:h-52" : "aspect-video rounded-xl"} bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0B1120] flex items-center justify-center cursor-pointer overflow-hidden group`}>
-      {videoAutoplayId === v.id ? (
+      {false && videoAutoplayId === v.id ? (
         <video src={v.video_url} autoPlay muted loop playsInline className="w-full h-full object-cover" />
       ) : v.miniatura_url ? (
         <img src={v.miniatura_url} alt={v.titulo} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
       ) : (
-        <video src={`${v.video_url}#t=0.6`} preload="metadata" muted playsInline onLoadedMetadata={(e) => { try { if (e.currentTarget.duration > 0.6) e.currentTarget.currentTime = 0.6; } catch {} }} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+        <video src={`${v.video_url}#t=0.6`} preload="none" muted playsInline onLoadedMetadata={(e) => { try { if (e.currentTarget.duration > 0.6) e.currentTarget.currentTime = 0.6; } catch {} }} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
       )}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1120]/70 via-transparent to-transparent" />
       {esHero && (
@@ -1724,7 +1724,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
               {v.miniatura_url ? (
                 <img src={v.miniatura_url} alt={v.titulo} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
               ) : (
-                <video src={`${v.video_url}#t=0.6`} muted playsInline preload="metadata" onLoadedMetadata={(e) => { try { if (e.currentTarget.duration > 0.6) e.currentTarget.currentTime = 0.6; } catch {} }} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                <video src={`${v.video_url}#t=0.6`} muted playsInline preload="none" onLoadedMetadata={(e) => { try { if (e.currentTarget.duration > 0.6) e.currentTarget.currentTime = 0.6; } catch {} }} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/15 to-transparent p-2.5 flex flex-col justify-between text-white">
                 <span className="self-start bg-black/60 text-[10px] font-bold px-2 py-0.5 rounded-full">{v.vistas || 0} vistas</span>
@@ -2136,6 +2136,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

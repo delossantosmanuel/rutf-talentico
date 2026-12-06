@@ -221,7 +221,7 @@ const ejecutarBusqueda = (e?: React.FormEvent) => {
   const [mostrarGuiaSwipe, setMostrarGuiaSwipe] = useState(true);
   const [toqueInicioY, setToqueInicioY] = useState<number | null>(null);
     const videoAnteriorRef = useRef<Video | null>(null);
-  const [apoyandoVideo, setApoyandoVideo] = useState(false);
+  const [apoyandoVideo, setApoyandoVideo] = useState(false); const [avisoApoyo, setAvisoApoyo] = useState(""); const [transicionSiguiente, setTransicionSiguiente] = useState<string>("");
   const [modalAppWeb, setModalAppWeb] = useState<any>(null);
 
   useEffect(() => {
@@ -1419,7 +1419,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                   className="flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3.5 py-2 rounded-full text-xs font-black transition"
                 >
                   <Award className="w-4 h-4 text-amber-600" />
-                  <span>{apoyandoVideo ? "Cargando anuncio..." : "Apoyar Talentico"}</span>
+                  <span>{apoyandoVideo ? "Cargando anuncio..." : "Apoyar con Anuncio"}</span>
                 </button>
 
                   <button onClick={abrirSubir} className="flex items-center gap-1.5 bg-orange-50 text-orange-700 border border-orange-200 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer"><Scissors className="w-4 h-4" /> Recrear Vertical</button><EscudoComunitario supabase={supabase} usuario={usuario} objetivoAutor={(videoActivo as any).autor || (videoActivo as any).autor_username || (videoActivo as any).usuario || ""} objetivoTitulo={videoActivo.titulo} objetivoId={String(videoActivo.id)} tipo="video" onBloqueoCambio={() => setVideoActivo(null)} />
@@ -1802,7 +1802,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                     autoPlay
                     playsInline
                     controls
-                    onEnded={() => setMostrarGuiaSwipe(true)}
+                    onEnded={() => setIndiceShort((prev) => (prev + 1 < listaShorts.length ? prev + 1 : 0))}
                     onTimeUpdate={(e) => registrarVistaCalificada(actual, e.currentTarget.currentTime)}
                     className="w-full h-full object-cover"
                   />
@@ -2136,6 +2136,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

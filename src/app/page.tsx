@@ -221,7 +221,9 @@ const ejecutarBusqueda = (e?: React.FormEvent) => {
   const [mostrarGuiaSwipe, setMostrarGuiaSwipe] = useState(true);
   const [toqueInicioY, setToqueInicioY] = useState<number | null>(null);
     const videoAnteriorRef = useRef<Video | null>(null);
-  const [apoyandoVideo, setApoyandoVideo] = useState(false); const [avisoApoyo, setAvisoApoyo] = useState(""); const [transicionSiguiente, setTransicionSiguiente] = useState<string>("");
+  const [apoyandoVideo, setApoyandoVideo] = useState(false); const [avisoApoyo, setAvisoApoyo] = useState("");
+  const [modalVipAbierto, setModalVipAbierto] = useState(false);
+  const [textoVip, setTextoVip] = useState(""); const [transicionSiguiente, setTransicionSiguiente] = useState<string>("");
   const [modalAppWeb, setModalAppWeb] = useState<any>(null);
 
   useEffect(() => {
@@ -235,27 +237,50 @@ const ejecutarBusqueda = (e?: React.FormEvent) => {
     videoAnteriorRef.current = videoActivo;
   }, [videoActivo]);
 
-    const apoyarCreadorConAnuncio = async (v: Video) => {
-    if (apoyandoVideo) return; if (typeof window !== "undefined" && !(window as any).Capacitor?.isNativePlatform?.()) { window.open("https://google.com", "_blank", "noopener,noreferrer"); return; }
+      const ejecutarDesbloqueoVip = async () => {
+    if (!videoActivo || apoyandoVideo) return;
+    const mensajeFinal = (textoVip.trim() || "¡Increíble talento en el Escenario Principal! Sigue así.");
     setApoyandoVideo(true);
+    setAvisoApoyo("Preparando patrocinador...");
     try {
-
-      await mostrarAnuncioRecompensado(async () => {
+      const entregarRecompensaVip = async () => {
+        await supabase.from("comentarios").insert({
+          video_id: videoActivo.id,
+          usuario: usuario?.username || "@FanVIP",
+          texto: `[VIP_GOLD] ${mensajeFinal}`,
+        });
         await supabase.from("apoyos_recompensados_rutf").insert({
-          video_id: v.id,
-          creador_username: v.creador,
+          video_id: videoActivo.id,
+          creador_username: videoActivo.creador,
           espectador_username: usuario?.username || "Invitado",
         });
         await supabase.from("notificaciones").insert({
-          destinatario_username: v.creador,
+          destinatario_username: videoActivo.creador,
           actor_username: usuario?.username || "Un fan",
           tipo: "monetizacion",
-          mensaje: `${usuario?.username || "Un espectador"} vio un anuncio recompensado para apoyar tu video "${v.titulo}".`,
+          mensaje: `${usuario?.username || "Un fan"} desbloqueó un Súper Comentario VIP (+10 impulso) en "${videoActivo.titulo}".`,
           leida: false,
         });
-      });
+        registrarInteresUsuario(videoActivo, 10, false);
+        await cargarComentarios(videoActivo.id);
+        setModalVipAbierto(false);
+        setTextoVip("");
+        setAvisoApoyo("⭐ ¡Súper Comentario VIP publicado arriba!");
+      };
+
+      if (typeof window !== "undefined" && (window as any).Capacitor?.isNativePlatform?.()) {
+        await Promise.race([
+          mostrarAnuncioRecompensado(entregarRecompensaVip),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 9000)),
+        ]);
+      } else {
+        await entregarRecompensaVip();
+      }
+    } catch {
+      setAvisoApoyo("Preparando anuncio patrocinado, intenta nuevamente en unos segundos.");
     } finally {
       setApoyandoVideo(false);
+      setTimeout(() => setAvisoApoyo(""), 4000);
     }
   };
 
@@ -891,7 +916,68 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
         </div>
       )}
 
-              {mostrarAuth && (
+                    {modalVipAbierto && videoActivo && (
+        <div onClick={() => !apoyandoVideo && setModalVipAbierto(false)} className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-3xl bg-gradient-to-b from-[#0F172A] to-[#162032] border border-amber-400/50 p-5 text-white shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-amber-300 font-black text-sm">
+                <Award className="w-5 h-5 text-amber-400" />
+                <span>Desbloquear Súper Comentario VIP</span>
+              </div>
+              <button type="button" onClick={() => !apoyandoVideo && setModalVipAbierto(false)} className="text-slate-400 hover:text-white cursor-pointer">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Mira 1 anuncio corto para publicar un <strong className="text-amber-300">Súper Comentario Dorado fijado arriba</strong> y darle <strong className="text-[#38BDF8]">+10 puntos de impulso</strong> al talento de <strong>{videoActivo.creador}</strong>.
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                "¡Increíble presentación en el Escenario Principal!",
+                "¡Brutal talento, sigue así!",
+                "¡Mereces llegar lejos en RUTF!",
+              ].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setTextoVip(preset)}
+                  className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#0B1120] border border-amber-400/30 text-amber-200 hover:border-amber-400 cursor-pointer"
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+            <textarea
+              rows={2}
+              maxLength={180}
+              value={textoVip}
+              onChange={(e) => setTextoVip(e.target.value)}
+              placeholder="Escribe tu Súper Comentario VIP (o elige uno arriba)..."
+              className="w-full rounded-2xl bg-[#0B1120] border border-[#2A3A54] focus:border-amber-400 px-3 py-2 text-xs text-white placeholder:text-slate-400 outline-none"
+            />
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={apoyandoVideo}
+                onClick={() => setModalVipAbierto(false)}
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={apoyandoVideo}
+                onClick={ejecutarDesbloqueoVip}
+                className="px-4 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500 to-[#FF6B00] text-slate-950 shadow-lg cursor-pointer"
+              >
+                {apoyandoVideo ? "Cargando anuncio..." : "Ver anuncio y desbloquear"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {mostrarAuth && (
           <AuthModal
             supabase={supabase}
             googleNuevo={googleNuevo}
@@ -1415,11 +1501,11 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                                   <button
                   type="button"
                   disabled={apoyandoVideo}
-                  onClick={() => apoyarCreadorConAnuncio(videoActivo)}
+                  onClick={() => { if (!usuario) return setMostrarAuth(true); setTextoVip(""); setModalVipAbierto(true); }}
                   className="flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3.5 py-2 rounded-full text-xs font-black transition"
                 >
                   <Award className="w-4 h-4 text-amber-600" />
-                  <span>{apoyandoVideo ? "Cargando anuncio..." : "Apoyar con Anuncio"}</span>
+                  <span>{apoyandoVideo ? "Cargando anuncio..." : "Destacar (Anuncio)"}</span>
                 </button>
 
                   <button onClick={abrirSubir} className="flex items-center gap-1.5 bg-orange-50 text-orange-700 border border-orange-200 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer"><Scissors className="w-4 h-4" /> Recrear Vertical</button><EscudoComunitario supabase={supabase} usuario={usuario} objetivoAutor={(videoActivo as any).autor || (videoActivo as any).autor_username || (videoActivo as any).usuario || ""} objetivoTitulo={videoActivo.titulo} objetivoId={String(videoActivo.id)} tipo="video" onBloqueoCambio={() => setVideoActivo(null)} />
@@ -1473,7 +1559,11 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
              {comentarios.filter((c: any) => !obtenerBloqueados().includes(String((c as any).autor || (c as any).autor_username || (c as any).usuario || "").replace(/^@/, "").toLowerCase())).length === 0 ? (
                <p className="text-xs text-[#94A3B8]">Sé el primero en comentar este video.</p>
              ) : (
-               comentarios.map((c) => {
+               [...comentarios]
+  .sort((a, b) => (String(b.texto || "").startsWith("[VIP_GOLD]") ? 1 : 0) - (String(a.texto || "").startsWith("[VIP_GOLD]") ? 1 : 0))
+  .map((c) => {
+    const esVip = String(c.texto || "").startsWith("[VIP_GOLD]");
+    const textoLimpio = esVip ? String(c.texto).replace(/^\[VIP_GOLD\]\s*/, "") : c.texto;
                  const reaccion = likesComentario[c.id];
                  return (
                    <div key={c.id} className="bg-[#0B1120] border border-slate-100 rounded-xl p-3 text-xs space-y-2">
@@ -1990,10 +2080,14 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                           <p className="text-[11px] text-[#94A3B8] text-center py-2">Sé el primero en comentar este talento.</p>
                         ) : (
                           <div className="space-y-2">
-                            {comentarios.map((c) => {
+                            {[...comentarios]
+  .sort((a, b) => (String(b.texto || "").startsWith("[VIP_GOLD]") ? 1 : 0) - (String(a.texto || "").startsWith("[VIP_GOLD]") ? 1 : 0))
+  .map((c) => {
+    const esVip = String(c.texto || "").startsWith("[VIP_GOLD]");
+    const textoLimpio = esVip ? String(c.texto).replace(/^\[VIP_GOLD\]\s*/, "") : c.texto;
                               const votoCom = likesComentario[c.id];
                               return (
-                                <div key={c.id} className="bg-[#162032]/5 border border-white/10 rounded-xl p-2 space-y-1">
+                                <div key={c.id} className={esVip ? "bg-gradient-to-r from-amber-500/20 via-[#162032] to-blue-600/20 border border-amber-400/60 rounded-2xl p-3 space-y-1.5 shadow-md" : "bg-[#162032]/5 border border-white/10 rounded-xl p-2 space-y-1"}>
                                   <div className="flex items-center justify-between gap-2 min-h-[44px]">
                                     <div className="flex items-center gap-1.5">
                                       <span className="w-5 h-5 rounded-full bg-gradient-to-r from-blue-600 to-orange-500 text-white text-[10px] font-black flex items-center justify-center uppercase">
@@ -2003,7 +2097,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                                     </div>
                                     <span className="text-[9px] text-[#94A3B8]">{new Date(c.creado_en).toLocaleDateString()}</span>
                                   </div>
-                                  <p className="text-xs text-slate-100">{c.texto}</p><div className="mt-1"><EscudoComunitario supabase={supabase} usuario={usuario} objetivoAutor={(c as any).autor || (c as any).autor_username || (c as any).usuario || ""} objetivoTitulo={c.texto} objetivoId={String(c.id || c.texto)} tipo="comentario" compacto /></div>
+                                  {esVip && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-[10px] font-black">⭐ Súper Comentario VIP • Talento Impulsado</span>}<p className={esVip ? "text-xs font-bold text-amber-50" : "text-xs text-slate-100"}>{textoLimpio}</p><div className="mt-1"><EscudoComunitario supabase={supabase} usuario={usuario} objetivoAutor={(c as any).autor || (c as any).autor_username || (c as any).usuario || ""} objetivoTitulo={c.texto} objetivoId={String(c.id || c.texto)} tipo="comentario" compacto /></div>
                                   <div className="flex items-center gap-2 pt-0.5">
                                     <button
                                       type="button"
@@ -2137,6 +2231,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
 
 
 

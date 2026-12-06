@@ -56,7 +56,7 @@ const PREGUNTAS_FRECUENTES = [
   {
     pregunta: "¿Cuándo estará disponible la monetización?",
     respuesta:
-      "La monetización se habilitará próximamente en una actualización oficial. Mientras tanto, tu progreso de fans, vistas y videos originales se registra automáticamente.",
+      "Tu progreso de fans, vistas calificadas (+16s) y videos originales se registra automáticamente en tiempo real dentro de tu panel de creador.",
   },
   {
     pregunta: "¿Cuánto tarda la revisión cuando cumplo los requisitos?",
@@ -328,7 +328,7 @@ export default function PanelMonetizacion({
           <span>Programa de Creadores RUTF Talentico</span>
         </div>
         <h2 className="text-lg sm:text-2xl font-black leading-snug">Programa de Creadores RUTF Talentico</h2>
-        <p className="text-[11px] sm:text-sm text-blue-100/80 mt-1 leading-relaxed">La monetización para creadores estará disponible muy pronto. Sigue publicando tu talento original y acumulando vistas y fans reales desde hoy.</p>
+        <p className="text-[11px] sm:text-sm text-blue-100/80 mt-1 leading-relaxed">Impulsa tu canal original, alcanza tus metas de audiencia y desbloquea beneficios oficiales de creador en RUTF Talentico.</p>
       </div>
       {esAdminOficial && (
         <div className="bg-slate-950 text-white rounded-2xl p-3.5 flex items-center justify-between gap-2 shadow">
@@ -400,7 +400,7 @@ export default function PanelMonetizacion({
           ¡Sigue creando contenido desde hoy!
         </h3>
         <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
-          Estamos preparando el lanzamiento oficial del Programa de Creadores en RUTF Talentico. Todas las vistas calificadas, fans y videos originales que sumes ahora quedarán guardados en tu historial para cuando se habilite la monetización.
+          Estamos preparando el lanzamiento oficial del Programa de Creadores en RUTF Talentico. Todas las vistas calificadas, fans y videos originales que sumes ahora quedarán guardados en tu historial en el historial oficial de tu canal dentro del Programa de Creadores.
         </p>
         {!usuario && (
           <div className="pt-1">
@@ -435,6 +435,7 @@ export default function PanelMonetizacion({
 </div>
   );
 }
+
 
 
 

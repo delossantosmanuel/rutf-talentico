@@ -745,7 +745,7 @@ const [menuCuenta, setMenuCuenta] = useState(false);
     );
   };
 
-    const [semillaRefresh, setSemillaRefresh] = useState<number>(() => Math.floor(Date.now() / 3600000));
+    const [semillaRefresh, setSemillaRefresh] = useState<number>(1);
   const [refrescandoFeed, setRefrescandoFeed] = useState(false);
 
   const registrarInteresUsuario = (v: Video, peso = 2, marcarVisto = false) => {
@@ -768,7 +768,7 @@ const [menuCuenta, setMenuCuenta] = useState(false);
   };
 
   useEffect(() => {
-    let inicioY = 0;
+    setSemillaRefresh(Math.floor(Date.now() / 3600000)); let inicioY = 0;
     const onTouchStart = (e: TouchEvent) => {
       if (window.scrollY <= 5) inicioY = e.touches[0].clientY;
       else inicioY = 0;
@@ -1632,7 +1632,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
       )}
       {!esHero && (
         <span className="absolute bottom-1.5 right-1.5 z-10 px-1.5 py-0.5 rounded bg-black/80 text-white text-[10px] font-bold">
-          {v.vistas || 0}v
+          {v.vistas || 0} {(v.vistas || 0) === 1 ? "vista" : "vistas"}
         </span>
       )}
     </div>
@@ -1647,7 +1647,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
         </h4>
         <div className="flex items-center justify-between gap-1 text-[11px] text-[#94A3B8]">
           <div className="truncate">{renderCreador(v.creador)}</div>
-          <EscudoComunitario supabase={supabase} usuario={usuario} objetivoAutor={v.creador} objetivoTitulo={v.titulo} objetivoId={v.id} tipo="video" compacto />
+          <details className="relative shrink-0"><summary className="list-none cursor-pointer px-1.5 py-0.5 rounded-md text-[#94A3B8] hover:text-white hover:bg-slate-800 font-black text-sm leading-none select-none">⋮</summary><div className="absolute right-0 bottom-7 z-40 bg-[#0F172A] border border-[#2A3A54] rounded-xl p-1.5 shadow-xl"><EscudoComunitario supabase={supabase} usuario={usuario} objetivoAutor={v.creador} objetivoTitulo={v.titulo} objetivoId={v.id} tipo="video" compacto /></div></details>
         </div>
       </div>
     </div>
@@ -2136,6 +2136,9 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
+
+
 
 
 

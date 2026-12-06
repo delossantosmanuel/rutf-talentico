@@ -327,7 +327,7 @@ export default function PanelMonetizacion({
           <DollarSign className="w-3.5 h-3.5" />
           <span>Programa de Creadores RUTF Talentico</span>
         </div>
-        <h2 className="text-lg sm:text-2xl font-black leading-snug">Programa de Creadores RUTF Talentico (Próximamente)</h2>
+        <h2 className="text-lg sm:text-2xl font-black leading-snug">Programa de Creadores RUTF Talentico</h2>
         <p className="text-[11px] sm:text-sm text-blue-100/80 mt-1 leading-relaxed">La monetización para creadores estará disponible muy pronto. Sigue publicando tu talento original y acumulando vistas y fans reales desde hoy.</p>
       </div>
       {esAdminOficial && (
@@ -380,7 +380,7 @@ export default function PanelMonetizacion({
                 </span>
               </div>
               <div className="space-y-0.5">
-                <p className="text-xs sm:text-sm font-extrabold text-slate-700 leading-tight">{item.titulo}</p>
+                <p className="text-xs sm:text-sm font-extrabold text-slate-900 leading-tight">{item.titulo}</p>
                 <p className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
                   <span className="text-[#16A34A]">{item.actual.toLocaleString()}</span>
                   <span className="text-slate-400 font-bold text-base sm:text-lg mx-1">/</span>
@@ -394,7 +394,7 @@ export default function PanelMonetizacion({
       <div className="bg-slate-900/90 border border-slate-700/80 rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-center space-y-3 shadow-lg">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-black">
           <Clock className="w-3.5 h-3.5" />
-          <span>Monetización Próximamente Disponible</span>
+          <span>Tu progreso de monetización ya está activo</span>
         </div>
         <h3 className="text-base sm:text-xl font-black text-white">
           ¡Sigue creando contenido desde hoy!
@@ -435,6 +435,7 @@ export default function PanelMonetizacion({
 </div>
   );
 }
+
 
 
 

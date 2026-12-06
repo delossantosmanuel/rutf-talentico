@@ -284,7 +284,7 @@ export default function SubirVideoForm({ supabase, canalActual, onPublicado }: P
         setSubiendo(false);
         setProgreso(0);
         try {
-        await fetch("/api/push", {
+        fetch("/api/push", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -565,6 +565,7 @@ export default function SubirVideoForm({ supabase, canalActual, onPublicado }: P
     </form>
   );
 }
+
 
 
 

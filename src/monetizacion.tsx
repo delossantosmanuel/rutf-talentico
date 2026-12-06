@@ -400,7 +400,7 @@ export default function PanelMonetizacion({
           ¡Sigue creando contenido desde hoy!
         </h3>
         <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
-          Estamos preparando el lanzamiento oficial del Programa de Creadores en RUTF Talentico. Todas las vistas calificadas, fans y videos originales que sumes ahora quedarán guardados en el historial oficial de tu canal dentro del Programa de Creadores.
+          El Programa de Creadores de RUTF Talentico está activo. Todas las vistas calificadas (+16s), fans y videos originales que sumes se registran en tiempo real dentro del historial oficial de tu canal.
         </p>
         {!usuario && (
           <div className="pt-1">
@@ -435,6 +435,7 @@ export default function PanelMonetizacion({
 </div>
   );
 }
+
 
 
 

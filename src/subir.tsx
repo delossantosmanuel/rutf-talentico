@@ -283,7 +283,19 @@ export default function SubirVideoForm({ supabase, canalActual, onPublicado }: P
       setTimeout(() => {
         setSubiendo(false);
         setProgreso(0);
-        onPublicado();
+        try {
+        await fetch("/api/push", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            accion: "nuevo_video",
+            titulo: titulo.trim(),
+            creador: canalActual,
+            image: miniaturaUrlFinal || "",
+          }),
+        });
+      } catch {}
+      onPublicado();
       }, 600);
     } catch (err: unknown) {
       clearInterval(intervalo);
@@ -553,6 +565,7 @@ export default function SubirVideoForm({ supabase, canalActual, onPublicado }: P
     </form>
   );
 }
+
 
 
 

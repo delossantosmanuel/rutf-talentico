@@ -664,7 +664,7 @@ const [menuCuenta, setMenuCuenta] = useState(false);
     if (data) setComentarios(data);
   };
 
-  const abrirVideo = (v: Video) => { setVideoActivo(null); setTimeout(() => { setVideoActivo(v); cargarComentarios(v.id); if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" }); }, 20); };
+  const abrirVideo = (v: Video) => { registrarInteresUsuario(v, 2, false); setVideoActivo(null); setTimeout(() => { setVideoActivo(v); cargarComentarios(v.id); if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" }); }, 20); };
 
       const registrarVistaCalificada = async (v: Video, segundosVistos: number) => {
     if (segundosVistos >= 6 && !vistaContadaRef.current[v.id]) {
@@ -676,7 +676,7 @@ const [menuCuenta, setMenuCuenta] = useState(false);
     }
     if (segundosVistos >= 15 && !vistaContadaRef.current[`${v.id}_15s`]) {
       vistaContadaRef.current[`${v.id}_15s`] = true;
-      await supabase.rpc("incrementar_vista_15s_atomica", { p_video_id: v.id });
+      registrarInteresUsuario(v, 5, true); await supabase.rpc("incrementar_vista_15s_atomica", { p_video_id: v.id });
       cargarDatos();
     }
   };
@@ -745,13 +745,82 @@ const [menuCuenta, setMenuCuenta] = useState(false);
     );
   };
 
+    const [semillaRefresh, setSemillaRefresh] = useState<number>(() => Math.floor(Date.now() / 3600000));
+  const [refrescandoFeed, setRefrescandoFeed] = useState(false);
+
+  const registrarInteresUsuario = (v: Video, peso = 2, marcarVisto = false) => {
+    if (typeof window === "undefined") return;
+    try {
+      const gustos = JSON.parse(localStorage.getItem("rutf_gustos_v1") || "{}");
+      const texto = `${v.etiquetas || ""} ${v.hashtags || ""} ${v.titulo || ""}`.toLowerCase();
+      const tokens = texto.split(/[^a-záéíóúñ0-9]+/).filter((w) => w.length >= 4);
+      tokens.forEach((t) => {
+        gustos[t] = Math.min(100, (gustos[t] || 0) + peso);
+      });
+      localStorage.setItem("rutf_gustos_v1", JSON.stringify(gustos));
+      if (marcarVisto) {
+        const vistos: string[] = JSON.parse(localStorage.getItem("rutf_vistos_v1") || "[]");
+        if (!vistos.includes(v.id)) {
+          localStorage.setItem("rutf_vistos_v1", JSON.stringify([v.id, ...vistos].slice(0, 200)));
+        }
+      }
+    } catch {}
+  };
+
+  useEffect(() => {
+    let inicioY = 0;
+    const onTouchStart = (e: TouchEvent) => {
+      if (window.scrollY <= 5) inicioY = e.touches[0].clientY;
+      else inicioY = 0;
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (inicioY > 0 && window.scrollY <= 5) {
+        const delta = e.changedTouches[0].clientY - inicioY;
+        if (delta > 95) {
+          setRefrescandoFeed(true);
+          setSemillaRefresh((s) => s + 1);
+          cargarDatos();
+          setTimeout(() => setRefrescandoFeed(false), 900);
+        }
+      }
+      inicioY = 0;
+    };
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+    };
+  }, []);
+
   const esMiCanal = (creador: string) => !!usuario && usuario.username.toLowerCase() === creador.toLowerCase();
 
-  const puntajeAlgoritmo = (v: Video) => {
+    const puntajeAlgoritmo = (v: Video) => {
     const horas = v.creado_en ? (Date.now() - new Date(v.creado_en).getTime()) / 3600000 : 72;
-    const mImp = (v.etiquetas || "").match(/\|IMPULSO:([^\s|]+)/); const impulsoEditorial = mImp && new Date(mImp.at(1) || "").getTime() > Date.now() ? 50000 : 0; const impulsoEstreno = horas < 3 ? Math.max(1000, Math.round((3 - horas) * 2000)) : 0; const v4h = Math.floor(Date.now() / 14400000); const hRot = String(v.id || "").split("").reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, v4h % 997); const rotacionViva = (hRot + v4h * 173) % 450; const impulsoNuevo = impulsoEstreno + rotacionViva + impulsoEditorial;
+    const mImp = (v.etiquetas || "").match(/\|IMPULSO:([^\s|]+)/);
+    const impulsoEditorial = mImp && new Date(mImp.at(1) || "").getTime() > Date.now() ? 50000 : 0;
+    const impulsoEstreno24h = horas < 24 ? Math.max(400, Math.round((24 - horas) * 140)) : 0;
+
+    let afinidadUsuario = 0;
+    let yaVistoPenalizacion = 0;
+    if (typeof window !== "undefined") {
+      try {
+        const gustos = JSON.parse(localStorage.getItem("rutf_gustos_v1") || "{}");
+        const texto = `${v.etiquetas || ""} ${v.hashtags || ""} ${v.titulo || ""}`.toLowerCase();
+        const tokens = texto.split(/[^a-záéíóúñ0-9]+/).filter((w) => w.length >= 4);
+        tokens.forEach((t) => {
+          if (gustos[t]) afinidadUsuario += Math.min(180, gustos[t] * 12);
+        });
+        const vistos: string[] = JSON.parse(localStorage.getItem("rutf_vistos_v1") || "[]");
+        if (vistos.includes(v.id)) yaVistoPenalizacion = 450;
+      } catch {}
+    }
+
+    const hRot = String(v.id || "").split("").reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 997, semillaRefresh % 997);
+    const rotacionViva = (hRot + semillaRefresh * 173) % 320;
     const fansCanal = conteoSeguidores[v.creador] || 0;
-    return (v.vistas || 0) * 2 + (v.likes || 0) * 5 + fansCanal * 3 - (v.dislikes || 0) * 2 + impulsoNuevo;
+    const scoreInteraccion = (v.vistas || 0) * 3 + (v.likes || 0) * 8 + fansCanal * 3 - (v.dislikes || 0) * 3;
+    return scoreInteraccion + impulsoEstreno24h + afinidadUsuario + rotacionViva + impulsoEditorial - yaVistoPenalizacion;
   };
 
    const qBusq = busqueda.toLowerCase().trim();
@@ -770,9 +839,22 @@ const [menuCuenta, setMenuCuenta] = useState(false);
   })();
 
   const esBusquedaSinExactos = qBusq.length > 0 && coincidenciasExactas.length === 0;
-  const recomendados = (esBusquedaSinExactos ? [...lista] : coincidenciasExactas).sort(
+    const ordenadosBase = (esBusquedaSinExactos ? [...lista] : coincidenciasExactas).sort(
     (a, b) => puntajeAlgoritmo(b) - puntajeAlgoritmo(a)
   );
+  const recomendados = (() => {
+    const pendientes = [...ordenadosBase];
+    const resultado: Video[] = [];
+    while (pendientes.length > 0) {
+      const ultimo = resultado[resultado.length - 1];
+      const idxDiverso = ultimo
+        ? pendientes.findIndex((cand) => cand.creador !== ultimo.creador || cand.etiquetas !== ultimo.etiquetas)
+        : 0;
+      const elegido = idxDiverso >= 0 ? pendientes.splice(idxDiverso, 1)[0] : pendientes.shift()!;
+      resultado.push(elegido);
+    }
+    return resultado;
+  })();
 
 const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerCase().includes("alex") || v.titulo?.toLowerCase().includes("short");
   const listaShorts = recomendados.filter(esVerticalAuto);
@@ -1533,7 +1615,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
   const restoLargos = videosLargos.slice(5);
 
     const renderMedia = (v: Video, esHero = false) => (
-    <div data-video-largo-id={v.id} onClick={() => abrirVideo(v)} className={`relative ${esHero ? "h-32 sm:h-56" : "aspect-video rounded-xl"} bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0B1120] flex items-center justify-center cursor-pointer overflow-hidden group`}>
+    <div data-video-largo-id={v.id} onClick={() => abrirVideo(v)} className={`relative rutf-destello-card ${esHero ? "h-28 sm:h-52" : "aspect-video rounded-xl"} bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0B1120] flex items-center justify-center cursor-pointer overflow-hidden group`}>
       {videoAutoplayId === v.id ? (
         <video src={v.video_url} autoPlay muted loop playsInline className="w-full h-full object-cover" />
       ) : v.miniatura_url ? (
@@ -2054,6 +2136,8 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
     </div>
   );
 }
+
+
 
 
 

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { EscudoComunitario, obtenerBloqueados } from "../escudoComunitario";
 import { aplicarIdiomaPlataforma } from "../idiomas";
@@ -1340,8 +1340,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
               }}
               className="bg-slate-950 relative w-full aspect-video max-h-[540px] flex items-center justify-center group"
             >
-              <video key={videoActivo.id} preload="auto" src={videoActivo.video_url}
-                poster={videoActivo.miniatura_url || undefined}
+              <video key={videoActivo.id} preload="auto" poster={videoActivo.miniatura_url || undefined} src={videoActivo.video_url}
                 controls
                 controlsList="nodownload noplaybackrate"
                 disablePictureInPicture
@@ -1497,7 +1496,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                   <button onClick={() => reaccionar(videoActivo, "dislike")} className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer transition border ${votos[videoActivo.id] === "dislike" ? "bg-orange-600 text-white border-orange-600" : "bg-orange-50 text-orange-700 border-orange-200"}`}>
                     <SlidersHorizontal className="w-4 h-4" /> Por Mejorar ({videoActivo.dislikes || 0})
                   </button>
-                  <button onClick={() => setVideoCompartir(videoActivo)} className="flex items-center gap-1.5 bg-[#0B1120] hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer"><Share2 className="w-4 h-4 text-blue-600" /> Compartir</button>
+                  <button onClick={() => setVideoCompartir(videoActivo)} className="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-500/70 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer shadow-xs"><Share2 className="w-4 h-4 text-[#38BDF8]" /> Compartir</button>
                                   <button
                   type="button"
                   disabled={apoyandoVideo}
@@ -1509,7 +1508,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                 </button>
 
                   <button onClick={abrirSubir} className="flex items-center gap-1.5 bg-orange-50 text-orange-700 border border-orange-200 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer"><Scissors className="w-4 h-4" /> Recrear Vertical</button><EscudoComunitario supabase={supabase} usuario={usuario} objetivoAutor={(videoActivo as any).autor || (videoActivo as any).autor_username || (videoActivo as any).usuario || ""} objetivoTitulo={videoActivo.titulo} objetivoId={String(videoActivo.id)} tipo="video" onBloqueoCambio={() => setVideoActivo(null)} />
-                  <button onClick={() => setVideoActivo(null)} className="text-xs font-bold bg-[#0B1120] text-[#94A3B8] px-3 py-2 rounded-xl cursor-pointer">Cerrar</button>
+                  <button onClick={() => setVideoActivo(null)} className="text-xs font-extrabold bg-slate-800 hover:bg-slate-700 border border-slate-500/70 text-white px-3.5 py-2 rounded-xl cursor-pointer shadow-xs">Cerrar</button>
                                   </div>
               </div>
 
@@ -1888,7 +1887,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                   className="relative aspect-[9/16] max-h-[78vh] mx-auto rounded-3xl bg-slate-950 overflow-hidden shadow-2xl border border-slate-800 select-none"
                 >
                   <video data-short-player="true" key={actual.id}
-                    src={actual.video_url}
+                    poster={actual.miniatura_url || undefined} src={actual.video_url}
                     autoPlay
                     playsInline
                     controls

@@ -521,6 +521,21 @@ const [menuCuenta, setMenuCuenta] = useState(false);
 
   useEffect(() => {
     cargarDatos();
+    const cargarAvataresGlobales = async () => {
+      const { data } = await supabase.from("usuarios_rutf").select("username, avatar_url");
+      if (data) {
+        const mapa: Record<string, string> = {};
+        data.forEach((u: any) => {
+          if (u?.username && u?.avatar_url) {
+            const limpio = String(u.username).trim().toLowerCase().replace(/^@+/, "");
+            mapa[limpio] = u.avatar_url;
+            mapa["@" + limpio] = u.avatar_url;
+          }
+        });
+        setAvataresCreadores((prev) => ({ ...prev, ...mapa }));
+      }
+    };
+    cargarAvataresGlobales();
     iniciarNotificacionesCreadores(() => setTab("subir")); registrarPushRemotoEnTelefono();
            CapApp.addListener("appUrlOpen", async ({ url }) => {
       if (url && url.includes("login-callback")) {
@@ -675,6 +690,21 @@ const [menuCuenta, setMenuCuenta] = useState(false);
       await supabase.from("suscripciones_usuarios").upsert({ usuario_id: usuario.id, canal, notificaciones: "todas" }, { onConflict: "usuario_id,canal" });
     }
     cargarDatos();
+    const cargarAvataresGlobales = async () => {
+      const { data } = await supabase.from("usuarios_rutf").select("username, avatar_url");
+      if (data) {
+        const mapa: Record<string, string> = {};
+        data.forEach((u: any) => {
+          if (u?.username && u?.avatar_url) {
+            const limpio = String(u.username).trim().toLowerCase().replace(/^@+/, "");
+            mapa[limpio] = u.avatar_url;
+            mapa["@" + limpio] = u.avatar_url;
+          }
+        });
+        setAvataresCreadores((prev) => ({ ...prev, ...mapa }));
+      }
+    };
+    cargarAvataresGlobales();
   };
 
   const cambiarNotificacion = async (canal: string, opcion: "todas" | "ninguna") => {
@@ -698,11 +728,41 @@ const [menuCuenta, setMenuCuenta] = useState(false);
       setVideoActivo((prev) => (prev && prev.id === v.id ? { ...prev, vistas: nuevasVistas } : prev));
       await supabase.rpc("incrementar_vista_atomica", { p_video_id: v.id });
       cargarDatos();
+    const cargarAvataresGlobales = async () => {
+      const { data } = await supabase.from("usuarios_rutf").select("username, avatar_url");
+      if (data) {
+        const mapa: Record<string, string> = {};
+        data.forEach((u: any) => {
+          if (u?.username && u?.avatar_url) {
+            const limpio = String(u.username).trim().toLowerCase().replace(/^@+/, "");
+            mapa[limpio] = u.avatar_url;
+            mapa["@" + limpio] = u.avatar_url;
+          }
+        });
+        setAvataresCreadores((prev) => ({ ...prev, ...mapa }));
+      }
+    };
+    cargarAvataresGlobales();
     }
     if (segundosVistos >= 15 && !vistaContadaRef.current[`${v.id}_15s`]) {
       vistaContadaRef.current[`${v.id}_15s`] = true;
       registrarInteresUsuario(v, 5, true); await supabase.rpc("incrementar_vista_15s_atomica", { p_video_id: v.id });
       cargarDatos();
+    const cargarAvataresGlobales = async () => {
+      const { data } = await supabase.from("usuarios_rutf").select("username, avatar_url");
+      if (data) {
+        const mapa: Record<string, string> = {};
+        data.forEach((u: any) => {
+          if (u?.username && u?.avatar_url) {
+            const limpio = String(u.username).trim().toLowerCase().replace(/^@+/, "");
+            mapa[limpio] = u.avatar_url;
+            mapa["@" + limpio] = u.avatar_url;
+          }
+        });
+        setAvataresCreadores((prev) => ({ ...prev, ...mapa }));
+      }
+    };
+    cargarAvataresGlobales();
     }
   };
 
@@ -729,6 +789,21 @@ const [menuCuenta, setMenuCuenta] = useState(false);
       await supabase.from("videos").update({ likes: nuevosLikes, dislikes: nuevosDislikes }).eq("id", v.id);
       if (videoActivo && videoActivo.id === v.id) setVideoActivo({ ...videoActivo, likes: nuevosLikes, dislikes: nuevosDislikes });
       await cargarDatos();
+    const cargarAvataresGlobales = async () => {
+      const { data } = await supabase.from("usuarios_rutf").select("username, avatar_url");
+      if (data) {
+        const mapa: Record<string, string> = {};
+        data.forEach((u: any) => {
+          if (u?.username && u?.avatar_url) {
+            const limpio = String(u.username).trim().toLowerCase().replace(/^@+/, "");
+            mapa[limpio] = u.avatar_url;
+            mapa["@" + limpio] = u.avatar_url;
+          }
+        });
+        setAvataresCreadores((prev) => ({ ...prev, ...mapa }));
+      }
+    };
+    cargarAvataresGlobales();
     } finally {
       vistaContadaRef.current[`votando_${v.id}`] = false;
     }
@@ -805,6 +880,21 @@ const [menuCuenta, setMenuCuenta] = useState(false);
           setRefrescandoFeed(true);
           setSemillaRefresh((s) => s + 1);
           cargarDatos();
+    const cargarAvataresGlobales = async () => {
+      const { data } = await supabase.from("usuarios_rutf").select("username, avatar_url");
+      if (data) {
+        const mapa: Record<string, string> = {};
+        data.forEach((u: any) => {
+          if (u?.username && u?.avatar_url) {
+            const limpio = String(u.username).trim().toLowerCase().replace(/^@+/, "");
+            mapa[limpio] = u.avatar_url;
+            mapa["@" + limpio] = u.avatar_url;
+          }
+        });
+        setAvataresCreadores((prev) => ({ ...prev, ...mapa }));
+      }
+    };
+    cargarAvataresGlobales();
           setTimeout(() => setRefrescandoFeed(false), 900);
         }
       }
@@ -2190,7 +2280,22 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
 
 
         {tab === "subir" && usuario && (
-          <SubirVideoForm supabase={supabase} canalActual={usuario.username} onPublicado={async () => { await cargarDatos(); setTab("inicio"); }} />
+          <SubirVideoForm supabase={supabase} canalActual={usuario.username} onPublicado={async () => { await cargarDatos();
+    const cargarAvataresGlobales = async () => {
+      const { data } = await supabase.from("usuarios_rutf").select("username, avatar_url");
+      if (data) {
+        const mapa: Record<string, string> = {};
+        data.forEach((u: any) => {
+          if (u?.username && u?.avatar_url) {
+            const limpio = String(u.username).trim().toLowerCase().replace(/^@+/, "");
+            mapa[limpio] = u.avatar_url;
+            mapa["@" + limpio] = u.avatar_url;
+          }
+        });
+        setAvataresCreadores((prev) => ({ ...prev, ...mapa }));
+      }
+    };
+    cargarAvataresGlobales(); setTab("inicio"); }} />
         )}
       </main>
 
@@ -2201,6 +2306,21 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
           setUsuario(null);
           setTab("inicio");
           cargarDatos();
+    const cargarAvataresGlobales = async () => {
+      const { data } = await supabase.from("usuarios_rutf").select("username, avatar_url");
+      if (data) {
+        const mapa: Record<string, string> = {};
+        data.forEach((u: any) => {
+          if (u?.username && u?.avatar_url) {
+            const limpio = String(u.username).trim().toLowerCase().replace(/^@+/, "");
+            mapa[limpio] = u.avatar_url;
+            mapa["@" + limpio] = u.avatar_url;
+          }
+        });
+        setAvataresCreadores((prev) => ({ ...prev, ...mapa }));
+      }
+    };
+    cargarAvataresGlobales();
         }}
       />
       {modalAppWeb && (

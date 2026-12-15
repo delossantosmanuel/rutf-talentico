@@ -41,6 +41,21 @@ const [mostrarSugerencias, setMostrarSugerencias] = useState(false);
 const [busquedaEjecutada, setBusquedaEjecutada] = useState(false);
 const [barraVisible, setBarraVisible] = useState(true);
 const [canalVisitado, setCanalVisitado] = useState<string | null>(null);
+  const irACanal = (nombre: string) => {
+    const limpio = String(nombre || "").trim();
+    if (!limpio) return;
+    setMostrarSugerencias(false);
+    setVideoActivo(null);
+    if (usuario && limpio.toLowerCase().replace(/^@+/, "") === usuario.username.toLowerCase().replace(/^@+/, "")) {
+      setCanalVisitado(null);
+    } else {
+      setCanalVisitado(limpio.startsWith("@") ? limpio : "@" + limpio);
+    }
+    setTab("canal");
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 const [perfilVisitadoData, setPerfilVisitadoData] = useState<any>(null);
 const [totalUsuariosPlataforma, setTotalUsuariosPlataforma] = useState<number | null>(null);
 const [calidadVideo, setCalidadVideo] = useState<"Auto" | "1080p" | "720p" | "480p" | "360p" | "144p">("Auto");
@@ -2024,8 +2039,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                       <button
                         type="button"
                         onClick={() => {
-                          setCanalVisitado(actual.creador);
-                          setTab("canal");
+                          irACanal(actual.creador);
                         }}
                         className="flex items-center gap-2 text-left max-w-full cursor-pointer group"
                       >
@@ -2063,8 +2077,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
                       <button
                         type="button"
                         onClick={() => {
-                          setCanalVisitado(actual.creador);
-                          setTab("canal");
+                          irACanal(actual.creador);
                         }}
                         className="px-3 py-1.5 rounded-full text-[11px] font-black bg-[#162032]/20 hover:bg-[#162032]/30 text-white border border-white/30 transition cursor-pointer"
                       >

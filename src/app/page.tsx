@@ -1432,7 +1432,7 @@ const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerC
 
 
       <main className="max-w-6xl mx-auto px-4 py-6 pb-24">
-              {videoActivo && (
+              {videoActivo && !canalVisitado && (
           <div className="mb-8 -mx-4 sm:mx-0 bg-[#162032] sm:border sm:border-[#2A3A54] rounded-none sm:rounded-3xl overflow-hidden shadow-lg">
             <div
               onMouseMove={(e) => {

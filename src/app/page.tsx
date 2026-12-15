@@ -746,7 +746,7 @@ const [menuCuenta, setMenuCuenta] = useState(false);
   };
 
   const renderCreador = (nombre: string) => {
-    const foto = avataresCreadores[nombre.toLowerCase()] || (esMiCanal(nombre) ? usuario?.avatar_url : "") || (nombre.toLowerCase() === "@rutftalentico" ? "/icon.png" : "");
+    const claveAvatar = String(nombre || "").trim().toLowerCase().replace(/^@+/, ""); const foto = avataresCreadores[claveAvatar] || avataresCreadores["@" + claveAvatar] || (esMiCanal(nombre) ? usuario?.avatar_url : "") || (nombre.toLowerCase() === "@rutftalentico" ? "/icon.png" : "");
     return (
       <button
         type="button"

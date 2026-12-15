@@ -1,4 +1,5 @@
 "use client";
+import { optimizarVideoParaStreaming } from "./optimizadorVideo";
 import React, { useState } from "react";
 import { Upload, Hash, Tag, FileText, Type, AlertCircle, CheckCircle2, Image as ImageIcon, Sparkles } from "lucide-react";
 
@@ -225,8 +226,18 @@ export default function SubirVideoForm({ supabase, canalActual, onPublicado }: P
       }
 
       clearInterval(intervalo);
-      const totalMB = (archivo.size / (1024 * 1024)).toFixed(1);
-      const extMatch = (archivo.name || "").match(/\.[a-zA-Z0-9]{2,5}$/);
+      setProgreso(5);
+      setDetalleSubida("Analizando video para optimizar carga...");
+      const archivoFinal = await optimizarVideoParaStreaming(
+        archivo,
+        tipo === "vertical",
+        (pctOpt, msgOpt) => {
+          setDetalleSubida(msgOpt);
+          setProgreso(Math.min(25, Math.max(5, Math.round(pctOpt * 0.25))));
+        }
+      );
+      const totalMB = (archivoFinal.size / (1024 * 1024)).toFixed(1);
+      const extMatch = (archivoFinal.name || "").match(/\.[a-zA-Z0-9]{2,5}$/);
       const extFinal = extMatch ? extMatch[0].toLowerCase() : ".mp4";
       const subirConReintentos = async (maxIntentos = 4): Promise<string> => {
         let ultimoError: any = null;
@@ -267,14 +278,14 @@ export default function SubirVideoForm({ supabase, canalActual, onPublicado }: P
                 };
                 xhr.ontimeout = () => reject(new Error("Tiempo de espera agotado"));
                 xhr.onerror = () => reject(new Error("Error XHR en WebView"));
-                xhr.send(archivo);
+                xhr.send(archivoFinal);
               });
             } else {
               setProgreso(35);
               setDetalleSubida(`Subiendo ${totalMB} MB en modo directo...`);
               const putVid = await fetch(dataVid.uploadUrl, {
                 method: "PUT",
-                body: archivo,
+                body: archivoFinal,
               });
               if (!putVid.ok) throw new Error(`Error R2 fetch (${putVid.status})`);
               setProgreso(97);

@@ -1,4 +1,4 @@
-﻿import type { Metadata, Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import AdMobManager from "./AdMobManager";
 
@@ -97,6 +97,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es">
+      <head>
+        <link rel="preconnect" href="https://flailarin.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://flailarin.com" />
+      </head>
       <body className="antialiased bg-slate-50 text-slate-900 pb-16 bg-[#0B1120] text-[#F8FAFC]">
         <AdMobManager />
         {children}

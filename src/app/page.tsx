@@ -988,6 +988,26 @@ const [menuCuenta, setMenuCuenta] = useState(false);
 
 const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerCase().includes("alex") || v.titulo?.toLowerCase().includes("short");
   const listaShorts = recomendados.filter(esVerticalAuto);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const urlsAPrecargar: string[] = [];
+    if (Array.isArray(listaShorts) && listaShorts.length > 0) {
+      const s1 = listaShorts[(indiceShort + 1) % listaShorts.length]?.video_url;
+      const s2 = listaShorts[(indiceShort + 2) % listaShorts.length]?.video_url;
+      if (s1) urlsAPrecargar.push(s1);
+      if (s2 && s2 !== s1) urlsAPrecargar.push(s2);
+    }
+const controller = new AbortController();
+    urlsAPrecargar.forEach((url) => {
+      if (!url) return;
+      fetch(url, {
+        headers: { Range: "bytes=0-2097151" },
+        cache: "force-cache",
+        signal: controller.signal,
+      }).catch(() => {});
+    });
+    return () => controller.abort();
+  }, [indiceShort, listaShorts]);
   const vistasTotales = lista.reduce((a, b) => a + (b.vistas || 0), 0);
   const seguidoresTotales = Object.values(conteoSeguidores).reduce((a, b) => a + (b || 0), 0);
   return (

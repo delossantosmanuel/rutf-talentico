@@ -1468,6 +1468,14 @@ const controller = new AbortController();
               <video key={videoActivo.id} preload="auto" poster={videoActivo.miniatura_url || undefined} src={videoActivo.video_url}
                 controls
                 controlsList="nodownload noplaybackrate"
+                    onEnded={() => {
+                      const horizontales = recomendados.filter((v: any) => !esVerticalAuto(v));
+                      if (horizontales.length > 1) {
+                        const idx = horizontales.findIndex((v: any) => v.id === videoActivo.id);
+                        const siguiente = horizontales[(idx + 1) % horizontales.length];
+                        if (siguiente) setVideoActivo(siguiente);
+                      }
+                    }}
                 disablePictureInPicture
                 autoPlay
                 playsInline

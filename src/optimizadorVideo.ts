@@ -32,8 +32,8 @@ export async function optimizarVideoParaStreaming(
       input,
       output,
       video: esShort
-        ? { width: 720, fit: "contain", bitrate: 2_200_000, frameRate: 30 }
-        : { height: 1080, fit: "contain", bitrate: 3_000_000, frameRate: 30 },
+        ? { width: 720, fit: "contain", bitrate: 1_600_000, frameRate: 30 }
+        : { height: 1080, fit: "contain", bitrate: 2_200_000, frameRate: 30 },
       audio: {
         bitrate: 128_000,
       },

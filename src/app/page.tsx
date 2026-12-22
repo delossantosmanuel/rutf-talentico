@@ -2,7 +2,7 @@
 
 import { EscudoComunitario, obtenerBloqueados } from "../escudoComunitario";
 import { aplicarIdiomaPlataforma } from "../idiomas";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef , useMemo} from "react";
 import { createClient } from "@supabase/supabase-js";
 import { Play, Video, ThumbsUp, ThumbsDown, Flame, PlusCircle, Award, Users, Eye, DollarSign, CheckCircle2, Sparkles, SlidersHorizontal, ShieldAlert, MessageSquare, Send, Hash, Search, Share2, Scissors, UserPlus, Settings, Check, X, LogIn, LogOut, LayoutDashboard } from "lucide-react";
 import SubirVideoForm from "../subir";
@@ -987,28 +987,55 @@ const [menuCuenta, setMenuCuenta] = useState(false);
   })();
 
 const esVerticalAuto = (v: Video) => v.tipo === "vertical" || v.titulo?.toLowerCase().includes("alex") || v.titulo?.toLowerCase().includes("short");
-  const listaShorts = recomendados.filter(esVerticalAuto);
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const urlsAPrecargar: string[] = [];
-    if (Array.isArray(listaShorts) && listaShorts.length > 0) {
-      const s1 = listaShorts[(indiceShort + 1) % listaShorts.length]?.video_url;
-      const s2 = listaShorts[(indiceShort + 2) % listaShorts.length]?.video_url;
-      if (s1) urlsAPrecargar.push(s1);
-      if (s2 && s2 !== s1) urlsAPrecargar.push(s2);
+  const listaShorts = useMemo(() => recomendados.filter(esVerticalAuto), [recomendados]);
+  const listaHorizontales = useMemo(() => recomendados.filter((v: any) => !esVerticalAuto(v)), [recomendados]);
+  const [shortSiguienteListo, setShortSiguienteListo] = useState(false);
+  const [bufferHorizontalListo, setBufferHorizontalListo] = useState(false);
+  const shortActivoRef = useRef<HTMLVideoElement | null>(null);
+  const shortSiguienteRef = useRef<HTMLVideoElement | null>(null);
+  const inicioCargaVideoRef = useRef<number>(0);
+
+  const medirBufferAdelantado = (el: HTMLVideoElement | null): number => {
+    if (!el || !el.buffered || el.buffered.length === 0) return 0;
+    const t = el.currentTime || 0;
+    for (let i = 0; i < el.buffered.length; i++) {
+      if (t >= el.buffered.start(i) - 0.5 && t <= el.buffered.end(i)) {
+        return Math.max(0, el.buffered.end(i) - t);
+      }
     }
-const controller = new AbortController();
-    urlsAPrecargar.forEach((url) => {
-      if (!url) return;
-      fetch(url, {
-        headers: { Range: "bytes=0-2097151" },
-        cache: "force-cache",
-        signal: controller.signal,
-      }).catch(() => {});
-    });
-    return () => controller.abort();
-  }, [indiceShort, listaShorts]);
-  const vistasTotales = lista.reduce((a, b) => a + (b.vistas || 0), 0);
+    return 0;
+  };
+
+  const registrarTelemetria = (evento: string, datos: Record<string, any>) => {
+    if (typeof window === "undefined") return;
+    const w = window as any;
+    w.__RUTF_TELEMETRIA__ = w.__RUTF_TELEMETRIA__ || [];
+    const registro = { ts: new Date().toISOString(), evento, ...datos };
+    w.__RUTF_TELEMETRIA__.push(registro);
+    if (w.__RUTF_TELEMETRIA__.length > 50) w.__RUTF_TELEMETRIA__.shift();
+    console.info("[RUTF-TELEMETRY]", evento, datos);
+  };
+
+  useEffect(() => {
+    setShortSiguienteListo(false);
+    inicioCargaVideoRef.current = typeof performance !== "undefined" ? performance.now() : Date.now();
+    const elAct = shortActivoRef.current;
+    const elSig = shortSiguienteRef.current;
+    if (elSig) {
+      elSig.pause();
+      elSig.muted = true;
+    }
+    if (elAct && tab === "shorts") {
+      elAct.muted = false;
+      elAct.play().catch(() => {});
+    }
+  }, [indiceShort, tab]);
+
+  useEffect(() => {
+    setBufferHorizontalListo(false);
+    inicioCargaVideoRef.current = typeof performance !== "undefined" ? performance.now() : Date.now();
+  }, [videoActivo?.id]);
+const vistasTotales = lista.reduce((a, b) => a + (b.vistas || 0), 0);
   const seguidoresTotales = Object.values(conteoSeguidores).reduce((a, b) => a + (b || 0), 0);
   return (
     <div className="min-h-screen bg-[#0B1120]/50 text-[#F8FAFC]">
@@ -1468,11 +1495,28 @@ const controller = new AbortController();
               <video key={videoActivo.id} preload="auto" poster={videoActivo.miniatura_url || undefined} src={videoActivo.video_url}
                 controls
                 controlsList="nodownload noplaybackrate"
+                    onLoadedMetadata={(e) => {
+                      const ms = inicioCargaVideoRef.current ? Math.round(performance.now() - inicioCargaVideoRef.current) : 0;
+                      registrarTelemetria("horizontal_loadedmetadata", { id: videoActivo.id, ms, duracion: Math.round(e.currentTarget.duration || 0) });
+                    }}
+                    onCanPlay={(e) => {
+                      e.currentTarget.play().catch(() => {});
+                    }}
+                    onPlaying={(e) => {
+                      const ms = inicioCargaVideoRef.current ? Math.round(performance.now() - inicioCargaVideoRef.current) : 0;
+                      registrarTelemetria("horizontal_playing", { id: videoActivo.id, startupMs: ms, bufferSeg: Number(medirBufferAdelantado(e.currentTarget).toFixed(2)) });
+                    }}
+                    onProgress={(e) => {
+                      const buf = medirBufferAdelantado(e.currentTarget);
+                      if (buf >= 4 && !bufferHorizontalListo) setBufferHorizontalListo(true);
+                    }}
+                    onWaiting={() => {
+                      registrarTelemetria("horizontal_waiting", { id: videoActivo.id });
+                    }}
                     onEnded={() => {
-                      const horizontales = recomendados.filter((v: any) => !esVerticalAuto(v));
-                      if (horizontales.length > 1) {
-                        const idx = horizontales.findIndex((v: any) => v.id === videoActivo.id);
-                        const siguiente = horizontales[(idx + 1) % horizontales.length];
+                      if (listaHorizontales.length > 1) {
+                        const idx = listaHorizontales.findIndex((v: any) => v.id === videoActivo.id);
+                        const siguiente = listaHorizontales[(idx + 1) % listaHorizontales.length];
                         if (siguiente) setVideoActivo(siguiente);
                       }
                     }}

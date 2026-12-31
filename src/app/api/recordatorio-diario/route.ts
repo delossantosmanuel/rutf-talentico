@@ -117,7 +117,7 @@ export async function GET(req: Request) {
 
   const inicioRondaMs = Date.parse("2026-12-31T04:00:00Z");
   const diaActual = Math.max(0, Math.floor((Date.now() - inicioRondaMs) / 86_400_000));
-  const linkPlayStore = "https://" + "https://google.com";
+  const linkPlayStore = "https://play.google.com/store/apps/details?id=com.rutftalentico.app";
 
   const resultados: Array<{ to: string; ok: boolean; asunto?: string; error?: string }> = [];
 

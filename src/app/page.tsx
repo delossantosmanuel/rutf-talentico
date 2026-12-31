@@ -1092,7 +1092,7 @@ const vistasTotales = lista.reduce((a, b) => a + (b.vistas || 0), 0);
             Nueva versión <b>1.0.3</b> disponible con mejoras de pantalla y acceso Google.
           </span>
           <a
-            href="https://google.com"
+            href="https://play.google.com/store/apps/details?id=com.rutftalentico.app"
             target="_blank"
             rel="noopener noreferrer"
             className="shrink-0 bg-white text-slate-950 font-black px-3 py-1.5 rounded-full text-[11px] uppercase tracking-wide"

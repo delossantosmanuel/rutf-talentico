@@ -31,6 +31,53 @@ type Video = { id: string; titulo: string; descripcion?: string; etiquetas?: str
 type Comentario = { id: string; usuario: string; texto: string; creado_en: string; };
 
 export default function Home() {
+  const [mostrarAvisoUpdate, setMostrarAvisoUpdate] = useState(false);
+
+  useEffect(() => {
+    let activo = true;
+    (async () => {
+      try {
+        const { Capacitor } = await import("@capacitor/core");
+        if (!Capacitor.isNativePlatform()) return;
+
+        // 1. Detectar si el verificador tiene una version anterior a 5 (1.0.3)
+        try {
+          const { App } = await import("@capacitor/app");
+          const info = await App.getInfo();
+          if (activo && Number(info.build || 0) < 5) {
+            setMostrarAvisoUpdate(true);
+          }
+        } catch {}
+
+        // 2. Programar recordatorio diario automatico a las 7:00 PM (suena aunque la app este cerrada)
+        try {
+          const { LocalNotifications } = await import("@capacitor/local-notifications");
+          const perm = await LocalNotifications.checkPermissions();
+          if (perm.display !== "granted") {
+            await LocalNotifications.requestPermissions();
+          }
+          await LocalNotifications.cancel({ notifications: [{ id: 140127 }] }).catch(() => {});
+          await LocalNotifications.schedule({
+            notifications: [
+              {
+                id: 140127,
+                title: "Nuevos talentos en RUTF Talentico",
+                body: "Entra hoy a ver los ultimos Shorts y videos, comenta y apoya a tus creadores favoritos.",
+                schedule: {
+                  on: { hour: 19, minute: 0 },
+                  repeats: true,
+                  allowWhileIdle: true,
+                },
+              },
+            ],
+          });
+        } catch {}
+      } catch {}
+    })();
+    return () => {
+      activo = false;
+    };
+  }, []);
   const [tab, setTab] = useState("inicio");
   const [lista, setLista] = useState<Video[]>([]);
   const [busqueda, setBusqueda] = useState("");
@@ -1039,6 +1086,21 @@ const vistasTotales = lista.reduce((a, b) => a + (b.vistas || 0), 0);
   const seguidoresTotales = Object.values(conteoSeguidores).reduce((a, b) => a + (b || 0), 0);
   return (
     <div className="min-h-screen bg-[#0B1120]/50 text-[#F8FAFC]">
+      {mostrarAvisoUpdate && (
+        <div className="bg-gradient-to-r from-blue-600 to-orange-500 text-white px-3 py-2.5 flex items-center justify-between gap-2 text-xs shadow-lg sticky top-0 z-50">
+          <span className="font-semibold leading-tight">
+            Nueva versión <b>1.0.3</b> disponible con mejoras de pantalla y acceso Google.
+          </span>
+          <a
+            href="https://google.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 bg-white text-slate-950 font-black px-3 py-1.5 rounded-full text-[11px] uppercase tracking-wide"
+          >
+            Actualizar
+          </a>
+        </div>
+      )}
           {cargando && (
         <div className="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center">
           <div className="fixed top-0 left-0 right-0 h-1 bg-slate-800 overflow-hidden">

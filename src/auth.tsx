@@ -83,19 +83,8 @@ export default function AuthModal({ supabase, onLogin, onCerrar, googleNuevo }: 
         }
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "";
-        if (msg.toLowerCase().includes("cancel")) {
-          setCargando(false);
-          return;
-        }
-        // Fallback automatico a Google OAuth web si Credential Manager nativo falla
-        const { error: oauthErr } = await supabase.auth.signInWithOAuth({
-          provider: "google",
-          options: {
-            redirectTo: typeof window !== "undefined" ? window.location.origin : undefined,
-          },
-        });
-        if (oauthErr) {
-          alert("Error al iniciar con Google: " + oauthErr.message);
+        if (!msg.toLowerCase().includes("cancel")) {
+          alert("No se pudo validar tu cuenta de Google en este dispositivo. Puedes iniciar sesión o crear tu canal con tu correo y contraseña aquí mismo.");
         }
       } finally {
         setCargando(false);

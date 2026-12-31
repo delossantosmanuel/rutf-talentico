@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/recordatorio-diario",
+      "schedule": "0 22 * * *"
+    }
+  ]
+}

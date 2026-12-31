@@ -115,14 +115,15 @@ export async function GET(req: Request) {
     },
   });
 
-  const diaDelAnio = Math.floor(Date.now() / 86_400_000);
+  const inicioRondaMs = Date.parse("2026-12-31T04:00:00Z");
+  const diaActual = Math.max(0, Math.floor((Date.now() - inicioRondaMs) / 86_400_000));
   const linkPlayStore = "https://google.com";
 
   const resultados: Array<{ to: string; ok: boolean; asunto?: string; error?: string }> = [];
 
   for (let i = 0; i < destinatarios.length; i++) {
     const to = destinatarios[i];
-    const msg = MENSAJES_15_DIAS[(diaDelAnio + i) % MENSAJES_15_DIAS.length];
+    const msg = MENSAJES_15_DIAS[Math.min(diaActual, MENSAJES_15_DIAS.length - 1)];
     try {
       await transporter.sendMail({
         from: '"Manuel - RUTF Talentico" <delossantosmanuel892@gmail.com>',

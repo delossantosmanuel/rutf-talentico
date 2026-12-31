@@ -42,7 +42,7 @@ export default function AuthModal({ supabase, onLogin, onCerrar, googleNuevo }: 
       try {
         const { SocialLogin } = await import("@capgo/capacitor-social-login");
         await SocialLogin.initialize({ google: { webClientId: "420582228055-jq2vilevkq7h8vo0mtcj39dd5u2005rk.apps.googleusercontent.com", mode: "online" } });
-        const res = await SocialLogin.login({ provider: "google", options: { scopes: ["email", "profile"], filterByAuthorizedAccounts: false, autoSelectEnabled: false } }); const rData = res?.result as { idToken?: string; profile?: { email?: string; imageUrl?: string } } | undefined; const idToken = rData?.idToken;
+        const res = await SocialLogin.login({ provider: "google", options: { scopes: ["email", "profile"] } }); const rData = res?.result as { idToken?: string; profile?: { email?: string; imageUrl?: string } } | undefined; const idToken = rData?.idToken;
         if (!idToken) {
           throw new Error("No se recibió el token de Google. Intenta de nuevo.");
         }
@@ -84,7 +84,7 @@ export default function AuthModal({ supabase, onLogin, onCerrar, googleNuevo }: 
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "";
         if (!msg.toLowerCase().includes("cancel")) {
-          alert("No se pudo validar tu cuenta de Google en este dispositivo. Puedes iniciar sesión o crear tu canal con tu correo y contraseña aquí mismo.");
+          alert("No se pudo validar tu cuenta de Google (" + (msg || "error de dispositivo") + "). Inicia sesión o crea tu canal con tu correo y contraseña aquí mismo.");
         }
       } finally {
         setCargando(false);

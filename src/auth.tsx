@@ -82,9 +82,20 @@ export default function AuthModal({ supabase, onLogin, onCerrar, googleNuevo }: 
           onLogin(perfilDb, false);
         }
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : "No se pudo completar el acceso con Google";
-        if (!msg.toLowerCase().includes("cancel")) {
-          alert("Error con Google: " + msg);
+        const msg = err instanceof Error ? err.message : "";
+        if (msg.toLowerCase().includes("cancel")) {
+          setCargando(false);
+          return;
+        }
+        // Fallback automatico a Google OAuth web si Credential Manager nativo falla
+        const { error: oauthErr } = await supabase.auth.signInWithOAuth({
+          provider: "google",
+          options: {
+            redirectTo: typeof window !== "undefined" ? window.location.origin : undefined,
+          },
+        });
+        if (oauthErr) {
+          alert("Error al iniciar con Google: " + oauthErr.message);
         }
       } finally {
         setCargando(false);

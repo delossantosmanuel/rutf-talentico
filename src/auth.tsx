@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import React, { useState } from "react";
 import { UserCheck, Lock, Mail, AtSign, ShieldCheck, X } from "lucide-react";
 import { Capacitor } from "@capacitor/core";
@@ -340,7 +340,7 @@ export default function AuthModal({ supabase, onLogin, onCerrar, googleNuevo }: 
               {username.trim().toLowerCase().replace(/^@/, "") === "rutf_talentico" && (
                 <div className="mt-2 bg-blue-50 border border-blue-200 rounded-xl p-2.5">
                   <label className="text-[11px] font-extrabold text-blue-800 flex items-center gap-1 mb-1"><ShieldCheck className="w-3.5 h-3.5" /> Clave Oficial del Fundador</label>
-                  <input required type="password" value={claveFundador} onChange={(e) => setClaveFundador(e.target.value)} placeholder="Escribe RUTF2026" className="w-full bg-[#162032] border border-blue-300 rounded-lg px-2.5 py-1.5 text-xs" />
+                  <input required type="password" name="password" autoComplete={modo === "registro" ? "new-password" : "current-password"} value={claveFundador} onChange={(e) => setClaveFundador(e.target.value)} placeholder="Escribe RUTF2026" className="w-full bg-[#162032] border border-blue-300 rounded-lg px-2.5 py-1.5 text-xs" />
                 </div>
               )}
             </div>
@@ -350,7 +350,7 @@ export default function AuthModal({ supabase, onLogin, onCerrar, googleNuevo }: 
             <label className="text-xs font-bold text-[#CBD5E1] mb-1 block">Correo Electrónico</label>
             <div className="relative">
               <Mail className="w-4 h-4 text-[#94A3B8] absolute left-3 top-3" />
-              <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@correo.com" className="w-full border border-slate-300 rounded-xl pl-9 pr-3 py-2.5 text-sm outline-none focus:border-blue-600" />
+              <input required type="email" name="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@correo.com" className="w-full border border-slate-300 rounded-xl pl-9 pr-3 py-2.5 text-sm outline-none focus:border-blue-600" />
             </div>
           </div>
 
@@ -358,7 +358,7 @@ export default function AuthModal({ supabase, onLogin, onCerrar, googleNuevo }: 
             <label className="text-xs font-bold text-[#CBD5E1] mb-1 block">Contraseña</label>
             <div className="relative">
               <Lock className="w-4 h-4 text-[#94A3B8] absolute left-3 top-3" />
-              <input required minLength={6} type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo 6 caracteres" className="w-full border border-slate-300 rounded-xl pl-9 pr-3 py-2.5 text-sm outline-none focus:border-blue-600" />
+              <input required minLength={6} type="password" name="password" autoComplete={modo === "registro" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo 6 caracteres" className="w-full border border-slate-300 rounded-xl pl-9 pr-3 py-2.5 text-sm outline-none focus:border-blue-600" />
             </div>
           </div>
 

@@ -84,7 +84,7 @@ export default function AuthModal({ supabase, onLogin, onCerrar, googleNuevo }: 
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "";
         if (!msg.toLowerCase().includes("cancel")) {
-          alert("No se pudo validar tu cuenta de Google (" + (msg || "error de dispositivo") + "). Inicia sesión o crea tu canal con tu correo y contraseña aquí mismo.");
+          setModo("login");
         }
       } finally {
         setCargando(false);
@@ -94,9 +94,7 @@ export default function AuthModal({ supabase, onLogin, onCerrar, googleNuevo }: 
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: {
-        redirectTo: typeof window !== "undefined" ? window.location.origin : undefined,
-      },
+      options: { scopes: ["email", "profile"] },
     });
     if (error) {
       alert("Error al iniciar con Google: " + error.message);

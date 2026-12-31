@@ -13,6 +13,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        setTheme(R.style.AppTheme);
         EdgeToEdge.enable(
             this,
             SystemBarStyle.dark(Color.parseColor("#09090b")),
